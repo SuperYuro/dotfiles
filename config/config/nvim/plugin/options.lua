@@ -5,8 +5,6 @@ vim.wo.relativenumber = true
 
 -- vim.opt.mouse = ""
 
-vim.opt.shell = vim.fn.has("win32") == 1 and "pwsh" or "fish"
-
 vim.opt.title = true
 vim.opt.backup = false
 vim.opt.cmdheight = 1 -- Always show the command line
