@@ -46,7 +46,7 @@ local ensure_installed = {
     "biome",
     "eslint",
 
-    "basedpyright",
+    "pyrefly",
     "ruff",
 
     "taplo",
@@ -102,19 +102,6 @@ local function configure_lsp(name, config)
   vim.lsp.config(name, config)
   vim.lsp.enable(name)
 end
-
-configure_lsp("basedpyright", {
-  settings = {
-    basedpyright = {
-      analysis = {
-        typeCheckingMode = "basic",
-        autoSearchPaths = true,
-        useLibraryCodeForTypes = true,
-      },
-      disableOrganizeImports = true,
-    },
-  },
-})
 
 configure_lsp("roslyn", {
   settings = {
