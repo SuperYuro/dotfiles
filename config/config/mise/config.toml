@@ -1,5 +1,6 @@
 [tools]
 bat = "latest"
+"cargo:tree-sitter-cli" = "latest"
 claude = "latest"
 delta = "latest"
 dust = "latest"
@@ -12,6 +13,7 @@ lazygit = "latest"
 lsd = "latest"
 neovim = "latest"
 node = "lts"
+pi = "latest"
 pnpm = "latest"
 ripgrep = "latest"
 rust = "latest"
@@ -20,6 +22,7 @@ starship = "latest"
 tmux = "latest"
 usage = { version = "latest", workflow = "publish-cli.yml" }
 uv = "latest"
+yt-dlp-nightly = "latest"
 
 [env]
 DISABLE_AUTOUPDATER = "1"
