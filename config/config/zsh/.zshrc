@@ -29,6 +29,11 @@ bindkey '^N' down-line-or-beginning-search
 # 補完
 _zcache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 mkdir -p "$_zcache"
+
+# 保管済みの補完スクリプト (fish の completions ディレクトリと同様の考え方)
+#   更新は scripts/update-zsh-completions を実行する
+fpath=("$ZDOTDIR/completions" $fpath)
+
 autoload -Uz compinit
 compinit -d "$_zcache/zcompdump"
 zstyle ':completion:*' menu select
