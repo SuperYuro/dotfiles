@@ -132,4 +132,8 @@ for _dir in /opt/local/share /opt/homebrew/share /usr/local/share /usr/share; do
     [[ -f $_dir/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] &&
         source "$_dir/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" && break
 done
+
+# 補完候補のグレー (fish 風の淡い表示 / Catppuccin Latte の overlay0)
+(( $+functions[_zsh_autosuggest_start] )) && ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#9ca0b0'
+
 unset _dir _zcache
