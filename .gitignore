@@ -12,3 +12,4 @@
 !/config/config/emacs/early-init.el
 !/config/config/emacs/init.el
 /config/config/fish/conf.d
+/config/config/zsh/.zcompdump
