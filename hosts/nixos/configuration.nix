@@ -50,6 +50,29 @@
     variant = "";
   };
 
+  # Docker
+  virtualisation.docker = {
+    enable = true;
+    # 使用していないイメージ・コンテナを週次で自動クリーンアップ
+    autoPrune = {
+      enable = true;
+      dates = "weekly";
+    };
+  };
+
+  # zsh をシステム側でも有効化 (PATH への nix ディレクトリ導入のため。
+  # ユーザー設定は Home Manager の programs.zsh)
+  programs.zsh.enable = true;
+
+  # 日本語入力 (fcitx5 + Mozc)。デスクトップ環境 (GNOME) は変更しない。
+  # IM 環境変数 (XMODIFIERS / GTK_IM_MODULE / QT_IM_MODULE) はこのモジュールが設定する。
+  # ユーザー側の profile / mozc.conf / 学習辞書は Home Manager (home/programs/fcitx5.nix)。
+  i18n.inputMethod = {
+    enable = true;
+    type = "fcitx5";
+    fcitx5.addons = [ pkgs.fcitx5-mozc ];
+  };
+
   # Enable CUPS to print documents.
   services.printing.enable = true;
 
@@ -67,9 +90,11 @@
   users.users."yuro" = {
     isNormalUser = true;
     description = "SuperYuro";
+    shell = pkgs.zsh; # ログインシェル (設定は Home Manager の programs.zsh)
     extraGroups = [
       "networkmanager"
       "wheel"
+      "docker"
     ];
   };
 
@@ -88,11 +113,15 @@
   environment.systemPackages = with pkgs; [
     git
     wget
+    # Docker Compose (V2)。`docker compose` / `docker-compose` 両方の名前での実行可。
+    docker-compose
   ];
 
   # Enable the OpenSSH daemon.
   services.openssh.enable = true;
   services.openssh.settings.PasswordAuthentication = true;
+
+  security.sudo.wheelNeedsPassword = false;
 
   system.stateVersion = "26.11";
 }
