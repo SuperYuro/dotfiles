@@ -13,7 +13,7 @@
     enable = true;
     settings = {
       user.name = "SuperYuro";
-      user.email = "yuro@example.com"; # TODO: 実際のアドレスに変更
+      user.email = "a.gpgtdmgp@gmail.com";
     };
   };
 

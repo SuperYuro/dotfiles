@@ -15,7 +15,7 @@
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  networking.hostName = "nixos";
+  networking.hostName = "hinotori";
 
   # Enable networking
   networking.networkmanager.enable = true;
