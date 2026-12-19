@@ -3,8 +3,9 @@
 
 {
   imports = [
-    # インストーラが生成したハードウェア設定 (マシン依存なので /etc/nixos に置く)
-    /etc/nixos/hardware-configuration.nix
+    # インストーラが生成したハードウェア設定。
+    # 再スキャン時は: sudo nixos-generate-config && sudo cp /etc/nixos/hardware-configuration.nix <このリポジトリ>/hosts/nixos/
+    ./hardware-configuration.nix
   ];
 
   # Use the systemd-boot EFI boot loader.
