@@ -22,6 +22,7 @@
   # home.file.".bash_aliases".source = ./files/bash_aliases;
 
   home.packages = with pkgs; [
+    pi # Pi コーディングエージェント (github:earendil-works/pi)
   ];
 
   programs.home-manager.enable = true;
