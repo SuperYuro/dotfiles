@@ -8,8 +8,10 @@
 
   programs.git = {
     enable = true;
-    userName = "SuperYuro";
-    userEmail = "yuro@example.com"; # TODO: 実際のアドレスに変更
+    settings = {
+      user.name = "SuperYuro";
+      user.email = "yuro@example.com"; # TODO: 実際のアドレスに変更
+    };
   };
 
   # 素の dotfiles を置きたい場合は home/files/ に置いて symlink する:
