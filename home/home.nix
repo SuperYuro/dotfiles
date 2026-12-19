@@ -2,6 +2,9 @@
 { pkgs, ... }:
 
 {
+  # flake 運用では nixpkgs とのバージョンチェック不要
+  home.enableNixpkgsReleaseCheck = false;
+
   home.username = "yuro";
   home.homeDirectory = "/home/yuro";
   home.stateVersion = "26.11"; # 変更しないこと
