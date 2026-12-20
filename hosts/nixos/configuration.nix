@@ -40,8 +40,8 @@
     LC_TIME = "ja_JP.UTF-8";
   };
 
-  # ---- Wayland デスクトップ: niri + greetd/regreet ----
-  # GNOME/GDM は niri (スクロールタイル型 WM) に置き換え済み。
+  # ---- Wayland デスクトップ: labwc + greetd/regreet ----
+  # GNOME/GDM → niri (スクロールタイル型) → labwc (スタッキング / オーバーラップ型) と移行。
   # GNOME に戻す場合 (ロールバック):
   #   1. 下記の services.displayManager.regreet を削除/コメントアウト
   #   2. 以下を復活:
@@ -60,23 +60,35 @@
     };
   };
 
-  # niri.desktop (/run/current-system/sw/share/wayland-sessions) を regreet の
-  # セッション一覧に出すために必須。これがないと regreet がセッションを
-  # 検出できず、niri-session 経由 (systemd / graphical-session.target 統合) で
-  # 起動できなくなる。
+  # ---- labwc (スタッキング型 Wayland コンポジタ) ----
+  # programs.labwc モジュールが以下をまとめて有効化する:
+  #   - environment.systemPackages = [ labwc ] (labwc.desktop を
+  #     /run/current-system/sw/share/wayland-sessions に露出 → regreet の
+  #     セッション一覧に出る)
+  #   - security.pam.services.swaylock / polkit / dconf / xwayland /
+  #     services.graphical-desktop
+  #   - xdg-desktop-portal-wlr + wlroots 環境向け portal 設定 (wlr, gtk)
+  #   - services.xserver.desktopManager.runXdgAutostartIfNone (WM 単体セッション
+  #     でも /etc/xdg/autostart を実行 — labwc 自体も XDG autostart を読む)
+  # labwc は起動時に graphical-session.target を自力で有効化し、dbus の
+  # activation environment も更新する (niri での niri-session 相当の wrapper 不要)。
+  programs.labwc.enable = true;
+
+  # wayland-sessions を regreet から検出させるために必須 (niri 時代から継続)。
   environment.pathsToLink = [ "/share/wayland-sessions" ];
 
-  # swaylock が PAM 認証できるようにする (HM から入った swaylock 本体には
-  # NixOS ではこのサービス定義が必要。niri の ext-session-lock 対応)。
+  # swaylock の PAM 認証 (programs.labwc 側でも有効化されるが、依存を明示するため
+  # 残しておく。二重指定は無害)。
   security.pam.services.swaylock = { };
 
   # GNOME 削除後も XWayland アプリを使う
   programs.xwayland.enable = true;
 
   # xdg-desktop-portal (ファイルピッカー等の权限ダイアログ)。
-  # Firefox で画面共有 (Meet/Zoom) したい場合は extraPortals に
-  # pkgs.xdg-desktop-portal-gnome を追加すること (niri 独自の実装はない。
-  # niri wiki "Screencasting" 推奨。GNOME デスクトップ自体は復活しない)。
+  # labwc では ScreenCapture / Screenshot は wlr ポータル (xdg-desktop-portal-wlr,
+  # programs.labwc が有効化) が担う。labwc パッケージ同梱の labwc-portals.conf
+  # (default=wlr;*) が labwc 環境で優先されるため、
+  # niri 時代に検討した xdg-desktop-portal-gnome は不要。
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
@@ -105,9 +117,9 @@
   # ユーザー設定は Home Manager の programs.zsh)
   programs.zsh.enable = true;
 
-  # 日本語入力 (fcitx5 + Mozc)。niri は input-method-v2 をネイティブサポート
+  # 日本語入力 (fcitx5 + Mozc)。labwc も input-method-v2 をネイティブサポート
   # しているため、セッション内で fcitx5 が起動していれば動作する
-  # (autostart は HM 側: home/programs/fcitx5.nix)。
+  # (autostart は labwc 本体 + runXdgAutostartIfNone が処理する)。
   # IM 環境変数 (XMODIFIERS / GTK_IM_MODULE / QT_IM_MODULE) はこのモジュールが設定する。
   # ユーザー側の profile / mozc.conf / 学習辞書は Home Manager (home/programs/fcitx5.nix)。
   i18n.inputMethod = {
@@ -154,9 +166,7 @@
   ];
 
   environment.systemPackages = with pkgs; [
-    # niri 本体。/run/current-system の wayland-sessions に niri.desktop を
-    # 露出し、regreet のセッション一覧に出すため systemPackages に置く。
-    niri
+    # labwc 本体は programs.labwc.enable (上記) が入れる。
     git
     wget
     # Docker Compose (V2)。`docker compose` / `docker-compose` 両方の名前での実行可。
