@@ -173,6 +173,15 @@ regreet で「Niri」セッションを選んでログイン。
   xdg autostart (app-org.fcitx.Fcitx5@autostart.service) が
   niri.service の Wants=xdg-desktop-autostart.target で自動起動する。
   二重に定義すると後のインスタンスは exit 0 する
+- **パッケージ同梱の autostart (
+*.desktop) に注意**: home.packages に入れたパッケージが
+  同梱する autostart エントリ (nm-applet, blueman など) はユーザー
+  プロファイル経由で niri の xdg-desktop-autostart に拾われる。
+  nm-applet の素モードは Wayland の tray に出ない上 GtkApplication の
+  ユニーク名を占有し、自前の --indicator サービスを exit 0 化させる。
+  `xdg.configFile."autostart/<name>.desktop"` で Hidden=true を
+  override して止める (session.nix 参照)。確認は
+  `systemctl --user status <pid>` で app-*.service が見える
 
 ## 画面共有 (Meet / Zoom) を有効にするには
 

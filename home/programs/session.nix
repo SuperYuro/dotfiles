@@ -100,6 +100,27 @@
     Install.WantedBy = [ "graphical-session.target" ];
   };
 
+  # ---- パッケージ同梱の xdg autostart を無効化 ----
+  # nm-applet / blueman の各パッケージは自前の *.desktop を同梱しており、
+  # home.packages に入れるとユーザープロファイル (/etc/profiles/.../etc/xdg/
+  # autostart) 経由で niri の xdg-desktop-autostart が拾ってしまう。
+  # 特に nm-applet は autostart 版 (素モード, SNI 登録なしでトレイに出ない)
+  # が GtkApplication のユニーク名を握るため、下の --indicator サービスが
+  # 「セカンダリインスタンス」として毎回 exit 0 する。
+  # → Hidden=true の override で autostart 側を殺ぎ、サービス側に統一する。
+  xdg.configFile."autostart/nm-applet.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=nm-applet
+    Hidden=true
+  '';
+  xdg.configFile."autostart/blueman.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=blueman
+    Hidden=true
+  '';
+
   # ---- tray アプレット ----
   # nm-applet --indicator は tray (StatusNotifier host = waybar) がないと
   # 即正常終了してしまうため、waybar の後に起動する。
