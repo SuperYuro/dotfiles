@@ -6,6 +6,9 @@
 {
   services.mako = {
     enable = true;
+    # デフォルト (null) だとバイナリ (mako / makoctl / notify-send) が
+    # PATH に入らないので明示的にインストールする。
+    package = pkgs.mako;
     settings = {
       font = "PlemolJP Console NF 11";
       # mako 1.11 では旧 `background` は廃止され `background-color` に改名

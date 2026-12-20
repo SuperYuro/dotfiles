@@ -10,4 +10,5 @@ file="$dir/$(date +Screenshot-%Y-%m-%d_%H-%M-%S.png)"
 # grim が "-" に出力 → tee で保存しつつパイプ → wl-copy
 grim -g "$(slurp)" - | tee "$file" | wl-copy
 
-notify-send -u low "スクリーンショット" "$file"
+# notify-send は mako 同梱 (services.mako.package)。念のため存在確認だけする
+command -v notify-send >/dev/null 2>&1 && notify-send -u low "スクリーンショット" "$file" || true
