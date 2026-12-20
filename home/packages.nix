@@ -5,7 +5,7 @@
 {
   home.packages = with pkgs; [
     pi # Pi コーディングエージェント (github:earendil-works/pi, overlay 経由)
-    llama-cpp-vulkan # llama.cpp Vulkan バックエンド (RX 9070 XT / gfx1201 で GPU 推論)
+    llama-cpp-rocm # llama.cpp Vulkan バックエンド (RX 9070 XT / gfx1201 で GPU 推論)
 
     # --- CLI ツール ---
     claude-code
