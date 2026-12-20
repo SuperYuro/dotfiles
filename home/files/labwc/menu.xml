@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!--
+  labwc menu.xml — デスクトップ (何もない場所) 右クリックの root-menu。
+  labwc-menu(5) 参照。client-menu / client-list-combined-menu /
+  client-send-to-menu は labwc 内蔵なので这里是正する root-menu のみ定義。
+-->
+<openbox_menu>
+  <menu id="root-menu" label="labwc">
+    <item label="端末 (foot)" icon="utilities-terminal">
+      <action name="Execute" command="foot" />
+    </item>
+    <item label="アプリ一覧 (fuzzel)" icon="applications-all">
+      <action name="Execute" command="fuzzel" />
+    </item>
+    <separator />
+    <item label="ウィンドウ一覧" icon="cs-windows">
+      <action name="ShowMenu" menu="client-list-combined-menu" />
+    </item>
+    <separator />
+    <item label="設定再読み込み (Reconfigure)">
+      <action name="Reconfigure" />
+    </item>
+    <item label="ロック (swaylock)" icon="system-lock-screen">
+      <action name="Execute" command="swaylock" />
+    </item>
+    <separator />
+    <item label="ログアウト (Exit labwc)" icon="system-log-out">
+      <action name="Exit" />
+    </item>
+  </menu>
+</openbox_menu>

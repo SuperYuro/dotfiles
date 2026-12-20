@@ -1,0 +1,362 @@
+<?xml version="1.0"?>
+<!--
+  labwc 設定 — Home Manager が ~/.config/labwc/rc.xml へ symlink する
+  (実体: home/files/labwc/rc.xml)
+  リファレンス: labwc-config(5) / labwc-actions(5) / labwc-menu(5)
+  設定の再読み込み: W-S-r (Reconfigure) または `killall -HUP labwc`
+
+  niri からのキーマッピング方針:
+  - 「列移動 / 合体 / 分離 / プリセット幅」はスタッキング型では意味を持たないため
+    スナップ (ToggleSnapToEdge) / 最大化 / シェードへ置換
+  - ワークスペース (Mod+1..9 / Mod+Ctrl+n / Mod+Page_Up/Down) と
+    モニター間移動 (Mod+Shift+矢印) は niri と同キーへ揃えた
+  - niri の overview (Mod+O) は labwc に無いため
+    client-list-combined-menu (全ワークスペースの窓一覧) を割り当て
+-->
+<labwc_config>
+
+  <!-- ===== core ===== -->
+  <core>
+    <!-- xdg-shell はサーバー側装飾 (タイトルバー + 影) -->
+    <decoration>server</decoration>
+    <!-- スナップ / 最大化時に画面縁から空ける距離 (niri の gaps 相当)。
+         dropShadowsOnTiled と併用する場合、theme の shadow.size より大きくすること -->
+    <gap>8</gap>
+  </core>
+
+  <!-- 新規ウィンドウは中央から少しずつずらして配置 -->
+  <placement>
+    <policy>cascade</policy>
+  </placement>
+
+  <!-- ===== ワークスペース (niri parity: 9) ===== -->
+  <desktops number="9" />
+
+  <!-- ===== フォーカス (niri 時代同様クリックフォーカス) ===== -->
+  <focus>
+    <followMouse>no</followMouse>
+    <raiseOnFocus>no</raiseOnFocus>
+  </focus>
+
+  <!-- ===== スナップ (ウィンドウを縁へドラッグしたときの挙動) ===== -->
+  <snapping>
+    <overlay>
+      <enabled>yes</enabled>
+    </overlay>
+    <!-- 上縁へスナップ = 最大化 -->
+    <topMaximize>yes</topMaximize>
+  </snapping>
+
+  <!-- ===== ウィンドウスイッチャー (A-Tab / W-Tab) ===== -->
+  <windowSwitcher>
+    <osd show="yes" style="thumbnail" output="focused" />
+  </windowSwitcher>
+
+  <!-- ===== テーマ (themerc は xdg.dataFile で ~/.local/share/themes へ) ===== -->
+  <theme>
+    <name>Catppuccin-Latte</name>
+    <!-- トラックしないアイコンテーマ名のフォールバック。Adwaita は
+         /run/current-system/sw/share/icons に常駐 -->
+    <icon>Adwaita</icon>
+    <titlebar>
+      <layout>icon:iconify,max,close</layout>
+      <showTitle>yes</showTitle>
+    </titlebar>
+    <!-- niri の丸角 / 影相当。tiled (スナップ / 最大化) 時の影は
+         gap (8px) > shadow.size でないとお出せないため無効 (niri でも
+         実質フローティング中心の影だったので同等の見栄え) -->
+    <cornerRadius>10</cornerRadius>
+    <dropShadows>yes</dropShadows>
+    <dropShadowsOnTiled>no</dropShadowsOnTiled>
+    <font>
+      <name>PlemolJP Console NF</name>
+      <size>11</size>
+    </font>
+  </theme>
+
+  <!-- ===== キーボード =====
+       既定の <default /> は読まずに全部明示 (labwc の既定は W-d=show-desktop 等
+       niri 系キーコンフと食い違うため)。 -->
+  <keyboard>
+    <numlock>on</numlock>
+
+    <!-- ===== アプリ起動 (niri parity) ===== -->
+    <keybind key="W-Return">
+      <action name="Execute" command="foot" />
+    </keybind>
+    <keybind key="W-t">
+      <action name="Execute" command="foot" />
+    </keybind>
+    <keybind key="W-d">
+      <action name="Execute" command="fuzzel" />
+    </keybind>
+    <keybind key="W-A-l">
+      <action name="Execute" command="swaylock" />
+    </keybind>
+
+    <!-- ===== ボリューム / ミュート (PipeWire。niri parity, ロック中でも可) ===== -->
+    <keybind key="XF86AudioRaiseVolume" allowWhenLocked="yes">
+      <action name="Execute" command="wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0" />
+    </keybind>
+    <keybind key="XF86AudioLowerVolume" allowWhenLocked="yes">
+      <action name="Execute" command="wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-" />
+    </keybind>
+    <keybind key="XF86AudioMute" allowWhenLocked="yes">
+      <action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" />
+    </keybind>
+    <keybind key="XF86AudioMicMute" allowWhenLocked="yes">
+      <action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle" />
+    </keybind>
+
+    <!-- ===== ウィンドウ操作 ===== -->
+    <keybind key="W-q">
+      <action name="Close" />
+    </keybind>
+    <keybind key="A-F4">
+      <action name="Close" />
+    </keybind>
+    <keybind key="W-m">
+      <action name="Iconify" />
+    </keybind>
+    <keybind key="W-f">
+      <action name="ToggleMaximize" />
+    </keybind>
+    <keybind key="W-S-f">
+      <action name="ToggleFullscreen" />
+    </keybind>
+    <!-- niri の Mod+C (center-column) 相当 -->
+    <keybind key="W-c">
+      <action name="ToggleSnapToEdge" direction="center" />
+    </keybind>
+    <!-- labwc 独有: タイトルバーだけ残して巻き上げ / 全窓最小化 -->
+    <keybind key="W-s">
+      <action name="ToggleShade" />
+    </keybind>
+    <keybind key="W-S-d">
+      <action name="ToggleShowDesktop" />
+    </keybind>
+    <!-- スナップ / 最大化を元 geometry へ戻す -->
+    <keybind key="W-S-u">
+      <action name="UnSnap" />
+    </keybind>
+
+    <!-- ===== スナップ (niri の Mod+H/J/K/L = 移動位置の筋肉記憶を流用) ===== -->
+    <keybind key="W-Left">
+      <action name="ToggleSnapToEdge" direction="left" />
+    </keybind>
+    <keybind key="W-h">
+      <action name="ToggleSnapToEdge" direction="left" />
+    </keybind>
+    <keybind key="W-Down">
+      <action name="ToggleSnapToEdge" direction="down" />
+    </keybind>
+    <keybind key="W-j">
+      <action name="ToggleSnapToEdge" direction="down" />
+    </keybind>
+    <keybind key="W-Up">
+      <action name="ToggleSnapToEdge" direction="up" />
+    </keybind>
+    <keybind key="W-k">
+      <action name="ToggleSnapToEdge" direction="up" />
+    </keybind>
+    <keybind key="W-Right">
+      <action name="ToggleSnapToEdge" direction="right" />
+    </keybind>
+    <keybind key="W-l">
+      <action name="ToggleSnapToEdge" direction="right" />
+    </keybind>
+
+    <!-- ===== ウィンドウ切替 ===== -->
+    <keybind key="A-Tab">
+      <action name="NextWindow" />
+    </keybind>
+    <keybind key="A-S-Tab">
+      <action name="PreviousWindow" />
+    </keybind>
+    <keybind key="W-Tab">
+      <action name="NextWindow" />
+    </keybind>
+    <keybind key="W-S-Tab">
+      <action name="PreviousWindow" />
+    </keybind>
+    <!-- niri の Mod+O (overview) 相当: 全ワークスペースの窓一覧 -->
+    <keybind key="W-o">
+      <action name="ShowMenu" menu="client-list-combined-menu" />
+    </keybind>
+    <!-- タイトルバーの窓メニュー相当 -->
+    <keybind key="A-Space">
+      <action name="ShowMenu" menu="client-menu" />
+    </keybind>
+
+    <!-- ===== ワークスペース (niri parity) ===== -->
+    <keybind key="W-Page_Down">
+      <action name="GoToDesktop" to="right" />
+    </keybind>
+    <keybind key="W-Page_Up">
+      <action name="GoToDesktop" to="left" />
+    </keybind>
+    <keybind key="W-1">
+      <action name="GoToDesktop" to="1" />
+    </keybind>
+    <keybind key="W-2">
+      <action name="GoToDesktop" to="2" />
+    </keybind>
+    <keybind key="W-3">
+      <action name="GoToDesktop" to="3" />
+    </keybind>
+    <keybind key="W-4">
+      <action name="GoToDesktop" to="4" />
+    </keybind>
+    <keybind key="W-5">
+      <action name="GoToDesktop" to="5" />
+    </keybind>
+    <keybind key="W-6">
+      <action name="GoToDesktop" to="6" />
+    </keybind>
+    <keybind key="W-7">
+      <action name="GoToDesktop" to="7" />
+    </keybind>
+    <keybind key="W-8">
+      <action name="GoToDesktop" to="8" />
+    </keybind>
+    <keybind key="W-9">
+      <action name="GoToDesktop" to="9" />
+    </keybind>
+    <keybind key="W-C-Page_Down">
+      <action name="SendToDesktop" to="right" follow="no" />
+    </keybind>
+    <keybind key="W-C-Page_Up">
+      <action name="SendToDesktop" to="left" follow="no" />
+    </keybind>
+    <keybind key="W-C-1">
+      <action name="SendToDesktop" to="1" follow="no" />
+    </keybind>
+    <keybind key="W-C-2">
+      <action name="SendToDesktop" to="2" follow="no" />
+    </keybind>
+    <keybind key="W-C-3">
+      <action name="SendToDesktop" to="3" follow="no" />
+    </keybind>
+    <keybind key="W-C-4">
+      <action name="SendToDesktop" to="4" follow="no" />
+    </keybind>
+    <keybind key="W-C-5">
+      <action name="SendToDesktop" to="5" follow="no" />
+    </keybind>
+    <keybind key="W-C-6">
+      <action name="SendToDesktop" to="6" follow="no" />
+    </keybind>
+    <keybind key="W-C-7">
+      <action name="SendToDesktop" to="7" follow="no" />
+    </keybind>
+    <keybind key="W-C-8">
+      <action name="SendToDesktop" to="8" follow="no" />
+    </keybind>
+    <keybind key="W-C-9">
+      <action name="SendToDesktop" to="9" follow="no" />
+    </keybind>
+
+    <!-- ===== モニター間 (niri parity) ===== -->
+    <keybind key="W-S-Left">
+      <action name="FocusOutput" direction="left" wrap="yes" />
+    </keybind>
+    <keybind key="W-S-Down">
+      <action name="FocusOutput" direction="down" wrap="yes" />
+    </keybind>
+    <keybind key="W-S-Up">
+      <action name="FocusOutput" direction="up" wrap="yes" />
+    </keybind>
+    <keybind key="W-S-Right">
+      <action name="FocusOutput" direction="right" wrap="yes" />
+    </keybind>
+    <keybind key="W-C-S-Left">
+      <action name="MoveToOutput" direction="left" wrap="yes" />
+    </keybind>
+    <keybind key="W-C-S-Down">
+      <action name="MoveToOutput" direction="down" wrap="yes" />
+    </keybind>
+    <keybind key="W-C-S-Up">
+      <action name="MoveToOutput" direction="up" wrap="yes" />
+    </keybind>
+    <keybind key="W-C-S-Right">
+      <action name="MoveToOutput" direction="right" wrap="yes" />
+    </keybind>
+
+    <!-- ===== スクショ (niri 内蔵 UI の代替。scripts/screenshot 参照) ===== -->
+    <keybind key="Print">
+      <action name="Execute" command="$HOME/.local/bin/screenshot region" />
+    </keybind>
+    <keybind key="C-Print">
+      <action name="Execute" command="$HOME/.local/bin/screenshot full" />
+    </keybind>
+    <keybind key="A-Print">
+      <action name="Execute" command="$HOME/.local/bin/screenshot window" />
+    </keybind>
+
+    <!-- ===== クリップボード履歴 (cliphist + fuzzel。niri parity) ===== -->
+    <keybind key="C-A-v">
+      <action name="Execute" command="$HOME/.local/bin/clipboard-picker" />
+    </keybind>
+
+    <!-- ===== セッション制御 ===== -->
+    <keybind key="W-S-e">
+      <action name="Exit" />
+    </keybind>
+    <keybind key="C-A-Delete">
+      <action name="Exit" />
+    </keybind>
+    <!-- niri の power-off-monitors 相当 (zwlr-output-power-management-v1)。
+         wlopm は出力名必須なので全出力を処理する helper を呼ぶ。OFF は
+         入力で自動復帰 (wlroots の DPMS 相当)。 -->
+    <keybind key="W-S-p">
+      <action name="Execute" command="$HOME/.local/bin/monitor-power off" />
+    </keybind>
+    <!-- rc.xml / menu.xml / theme の再読み込み -->
+    <keybind key="W-S-r">
+      <action name="Reconfigure" />
+    </keybind>
+    <!-- VM / ネスト環境へキーを渡す escape hatch
+         (niri の toggle-keyboard-shortcuts-inhibit 相当) -->
+    <keybind key="W-Escape">
+      <action name="ToggleKeybinds" />
+    </keybind>
+  </keyboard>
+
+  <!-- ===== マウス =====
+       <default />: タイトルバー/W-Left ドラッグで移動、デスクトップ右クリックで
+       root-menu 等。W+ホイールでワークスペース移動 (niri parity)。 -->
+  <mouse>
+    <default />
+    <context name="Frame">
+      <mousebind direction="W-Down" action="Scroll">
+        <action name="GoToDesktop" to="right" />
+      </mousebind>
+      <mousebind direction="W-Up" action="Scroll">
+        <action name="GoToDesktop" to="left" />
+      </mousebind>
+      <mousebind direction="W-C-Down" action="Scroll">
+        <action name="SendToDesktop" to="right" follow="no" />
+      </mousebind>
+      <mousebind direction="W-C-Up" action="Scroll">
+        <action name="SendToDesktop" to="left" follow="no" />
+      </mousebind>
+    </context>
+  </mouse>
+
+  <!-- ===== libinput (niri parity: tap + natural scroll) ===== -->
+  <libinput>
+    <device category="touchpad">
+      <naturalScroll>yes</naturalScroll>
+      <tap>yes</tap>
+    </device>
+  </libinput>
+
+  <!-- ===== ウィンドウルール ===== -->
+  <windowRules>
+    <!-- Firefox PiP: labwc でも最前面に (niri の open-floating 相当) -->
+    <windowRule identifier="firefox" title="*Picture-in-Picture*">
+      <action name="ToggleAlwaysOnTop" />
+    </windowRule>
+  </windowRules>
+
+</labwc_config>

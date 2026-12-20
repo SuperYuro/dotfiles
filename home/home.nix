@@ -25,9 +25,9 @@
     ./programs/lazygit.nix
     ./programs/lsd.nix
     ./programs/mako.nix
+    ./programs/labwc.nix
     ./programs/mise.nix
     ./programs/neovim.nix
-    ./programs/niri.nix
     ./programs/session.nix
     ./programs/starship.nix
     ./programs/tmux.nix

@@ -1,0 +1,13 @@
+# labwc 環境変数ファイル (labwc-config(5) "environment")
+#   - 各行 variable=value。行頭 # はコメント (行末コメントは非対応)
+#   - $VAR / ${VAR} / ~ は labwc が展開。Reconfigure でも再読込される
+#
+#   XKB 系 (X11 用の services.xserver.xkb とは別に、Wayland 側ではここで指定)
+XKB_DEFAULT_LAYOUT=us
+XKB_DEFAULT_VARIANT=
+XKB_DEFAULT_MODEL=pc105
+XKB_DEFAULT_OPTIONS=
+
+# カーソル (NixOS がセットする Adwaita を明示。サイズは niri 時代と同等 24)
+XCURSOR_THEME=Adwaita
+XCURSOR_SIZE=24
