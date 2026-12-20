@@ -25,6 +25,7 @@
     ./programs/lsd.nix
     ./programs/mise.nix
     ./programs/neovim.nix
+    ./programs/niri.nix
     ./programs/starship.nix
     ./programs/tmux.nix
     ./programs/yt-dlp.nix
