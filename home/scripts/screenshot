@@ -1,14 +1,29 @@
 #!/usr/bin/env bash
-# 範囲キャプチャ: slurp + grim → ~/Pictures/Screenshots に保存 + クリップボードへ。
-# niri key-bind: Shift+Print (home/files/niri/config.kdl)。
+# スクショ: grim + slurp → ~/Pictures/Screenshots に保存 + クリップボードへ。
+# labwc key-bind (home/files/labwc/rc.xml):
+#   region (既定) = Print / full = Ctrl+Print / window = Alt+Print
 set -euo pipefail
 
+mode="${1:-region}"
 dir="$HOME/Pictures/Screenshots"
 mkdir -p "$dir"
 file="$dir/$(date +Screenshot-%Y-%m-%d_%H-%M-%S.png)"
 
 # grim が "-" に出力 → tee で保存しつつパイプ → wl-copy
-grim -g "$(slurp)" - | tee "$file" | wl-copy
+case "$mode" in
+  full)
+    # 画面全体 (アクティブ出力)。範囲選択なし。
+    grim - | tee "$file" | wl-copy
+    ;;
+  window)
+    # slurp -w でウィンドウ選択 (labwc は wlr-foreign-toplevel 対応)。
+    grim -g "$(slurp -w)" - | tee "$file" | wl-copy
+    ;;
+  *)
+    # 範囲選択。
+    grim -g "$(slurp)" - | tee "$file" | wl-copy
+    ;;
+esac
 
 # notify-send は mako 同梱 (services.mako.package)。念のため存在確認だけする
 command -v notify-send >/dev/null 2>&1 && notify-send -u low "スクリーンショット" "$file" || true

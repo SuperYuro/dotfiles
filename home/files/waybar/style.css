@@ -34,8 +34,28 @@ window#waybar {
   color: #eff1f5;
 }
 
-#window {
-  color: #5c5f77;
+/* labwc: wlr/taskbar タスクボタン (wlr/workspaces と同じ面) */
+#taskbar button {
+  padding: 0 8px;
+  color: #6c6f85;
+  background: transparent;
+  border-radius: 6px;
+  margin: 4px 2px;
+}
+
+#taskbar button.active,
+#taskbar button.focused {
+  color: #eff1f5;
+  background: #8839ef;
+}
+
+#taskbar button.urgent {
+  background: #d20f39;
+  color: #eff1f5;
+}
+
+#taskbar button.minimized {
+  opacity: 0.5;
 }
 
 #tray,

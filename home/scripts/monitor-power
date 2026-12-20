@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# 全出力の電源を ON/OFF (labwc の wlr-output-power-management-v1 クライアント wlopm)。
+# wlopm は 1 コマンドにつき 1 出力名が必須なので、出力なし実行時の一覧
+# ("NAME on|off" を各行) から全出力名を列挙して順に処理する。
+#
+# 使い方: monitor-power off | on | toggle   (既定: off)
+# 呼び出し元: swayidle (session.nix) / labwc rc.xml W-S-p。
+# 電源 OFF は入力で自動復帰する (wlroots の DPMS 相当)。
+set -euo pipefail
+
+mode="${1:-off}"
+case "$mode" in
+  off | on | toggle) ;;
+  *)
+    echo "usage: $0 {off|on|toggle}" >&2
+    exit 2
+    ;;
+esac
+
+# 出力なし wlopm = 全出力と電源状態を "NAME mode" 形式で列挙。awk で名前だけ抽出。
+names="$(wlopm | awk '{print $1}')"
+
+# 出力が 0 個 (未接続等) でも exit 0 で終える。
+for n in $names; do
+  wlopm "--$mode" "$n" || true
+done

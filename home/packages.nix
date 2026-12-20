@@ -24,11 +24,13 @@
     xsel
     wl-clipboard
 
-    # --- Wayland セッション (niri) 周辺 ---
-    # 本体・バー・通知・ランチャー・ロックは programs/*.nix (waybar.nix,
-    # mako.nix, fuzzel.nix, session.nix) で有効化。ここではバイナリのみ。
+    # --- Wayland セッション (labwc) 周辺 ---
+    # 本体 (NixOS programs.labwc)、バー・通知・ランチャー・ロックは
+    # programs/*.nix (waybar.nix, mako.nix, fuzzel.nix, session.nix) で有効化。
+    # ここではセッションサービス / labwc から呼ぶバイナリのみ。
     grim                # スクショ (scripts/screenshot)
     slurp               # 範囲選択 (scripts/screenshot)
+    wlopm               # モニター電源 (swayidle / rc.xml W-S-p)
     cliphist            # クリップボード履歴 (session.nix のサービス + ~/.local/bin/clipboard-picker)
     libnotify           # notify-send (mako はデーモン側のみ。scripts/screenshot から使用)
     swaybg              # 壁紙 (単色。session.nix のサービスから参照)

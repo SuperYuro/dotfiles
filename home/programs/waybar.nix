@@ -1,8 +1,13 @@
-# waybar — niri 対応のステータスバー
+# waybar — labwc 対応のステータスバー
 #
 # HM の waybar モジュールが systemd user service も定義する (graphical-session.target
-# 経由で niri-session から自動起動)。niri のワークスペース/ウィンドウ情報を
-# niri IPC 経由で表示する。
+# 経由で labwc から自動起動)。
+#
+# niri 時代の niri/workspaces / niri/window は使えない:
+#   - ワークスペース → wlr/workspaces (ext-workspace-manager-v1。labwc 実装済み、
+#     waybar 0.16 組み込み)
+#   - 窓情報        → wlr/taskbar (zwlr-foreign-toplevel-management-v1。同上)。
+#     タスクバー形式なのでタスククリックで activate / 最小化切替が可能。
 { ... }:
 {
   programs.waybar = {
@@ -12,16 +17,25 @@
         layer = "top";
         position = "top";
         height = 34; # 30 だと "less than the minimum height: 34 required by the modules" 警告
-        modules-left = [ "niri/workspaces" ];
-        modules-center = [ "niri/window" ];
+        modules-left = [ "wlr/workspaces" "wlr/taskbar" ];
         modules-right = [ "tray" "pulseaudio" "cpu" "memory" "clock" ];
 
-        "niri/workspaces" = {
+        "wlr/workspaces" = {
+          # labwc のワークスペース OSD (labwc 側で描画) と二重表示にならないよう
+          # 表示はコンパクトに。クリックで切替可能。
           format = "{name}";
+          sort-by-name = true;
+          on-click = "activate";
         };
-        "niri/window" = {
-          format = "{app_id} - {title}"; # sway と違い app_name ではなく app_id
-          separate-outputs = true;
+        "wlr/taskbar" = {
+          # アイコンのみ (タイトルはツールチップ表示)。app 名も出したい場合は
+          # format に {app_name} を足す。
+          icon-size = 18;
+          spacing = 6;
+          format = "{icon}";
+          "on-click" = "activate";
+          "on-click-middle" = "close";
+          "on-click-right" = "minimize-raise";
         };
         tray = {
           spacing = 10;
@@ -45,8 +59,8 @@
       };
     };
     # デフォルトの target は tray.target のみ (sway/hyprland 前提)。
-    # niri では graphical-session.target を生やすのは niri.service だけなので
-    # こちらに紐付ける。がないと waybar が起動せず、tray 頼みの
+    # labwc が graphical-session.target を有効化するのでこちらに紐付ける
+    # (niri 時代と同じ理由)。がないと waybar が起動せず、tray 頼みの
     # nm-applet 等も即終了してしまう。
     systemd.targets = [ "graphical-session.target" ];
     style = ../files/waybar/style.css; # この HM リビジョンでは styleFile ではなく style

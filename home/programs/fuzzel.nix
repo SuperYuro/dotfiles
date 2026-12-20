@@ -1,6 +1,6 @@
 # fuzzel — アプリランチャー / dmenu 互換ピッカー (catppuccin-latte)
 #
-# niri: Mod+D で起動。cliphist ピッカー (scripts/clipboard-picker) からも使う。
+# labwc: W-d で起動。cliphist ピッカー (scripts/clipboard-picker) からも使う。
 { ... }:
 {
   programs.fuzzel = {

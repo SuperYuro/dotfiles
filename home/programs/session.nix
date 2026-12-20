@@ -1,8 +1,8 @@
 # セッション常駐サービス — ロック / 自動電源管理 / クリップボード履歴 /
 # 壁紙 / polkit / tray アプレット / ユーティリティスクリプト
 #
-# niri は niri-session (greetd 経由) で起動すると systemd user service として
-# 動き、graphical-session.target の統合が効く (niri wiki "Example systemd Setup")。
+# labwc は起動時に自力で graphical-session.target を有効化し、dbus の activation
+# environment も更新する (Wayland 単体 WM では珍しく systemd 統合内蔵)。
 # ここでのサービスはすべてその target に紐付く。
 { pkgs, ... }:
 {
@@ -33,11 +33,12 @@
   };
 
   # ---- swayidle: 5 分放置でロック、10 分でモニター電源 OFF ----
-  # niri 対応の ext-idle-notify / ext-session-lock を使用。
-  # 復帰はマウス移動 / Mod+Shift+P の折り返しで niri 側が処理する。
+  # labwc の ext-idle-notify / ext-session-lock に対応。
+  # モニター電源は labwc が wlr-output-power-management-v1 を実装しており、
+  # そのクライアント wlopm で ON/OFF する (rc.xml の W-S-p も同じ)。
   systemd.user.services.swayidle = {
     Unit = {
-      Description = "Idle manager (swayidle) — lock & DPMS for niri";
+      Description = "Idle manager (swayidle) — lock & DPMS for labwc";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
     };
@@ -45,8 +46,8 @@
       ExecStart = ''
         ${pkgs.swayidle}/bin/swayidle -w \
           timeout 300 '${pkgs.swaylock}/bin/swaylock -f' \
-          timeout 600 'niri msg action power-off-monitors' \
-          resume 'niri msg action power-on-monitors' \
+          timeout 600 'monitor-power off' \
+          resume 'monitor-power on' \
           before-sleep '${pkgs.swaylock}/bin/swaylock -f'
       '';
       Restart = "on-failure";
@@ -55,7 +56,7 @@
   };
 
   # ---- cliphist: クリップボード履歴 (wl-clipboard 連携) ----
-  # 履歴ピッカーは niri の Ctrl+Alt+V (scripts/clipboard-picker)。
+  # 履歴ピッカーは labwc の C-A-v (scripts/clipboard-picker)。
   # cliphist 0.7 には `daemon` サブコマンドがない (store|list|decode|…)
   # ため、公式ドキュメント通り wl-paste --watch でストアを起動する。
   systemd.user.services.cliphist = {
@@ -103,7 +104,8 @@
   # ---- パッケージ同梱の xdg autostart を無効化 ----
   # nm-applet / blueman の各パッケージは自前の *.desktop を同梱しており、
   # home.packages に入れるとユーザープロファイル (/etc/profiles/.../etc/xdg/
-  # autostart) 経由で niri の xdg-desktop-autostart が拾ってしまう。
+  # autostart) 経由でセッションの xdg-desktop-autostart に拾われてしまう。
+  # (labwc 自体も XDG autostart を読み、NixOS も runXdgAutostartIfNone を有効化)。
   # 特に nm-applet は autostart 版 (素モード, SNI 登録なしでトレイに出ない)
   # が GtkApplication のユニーク名を握るため、下の --indicator サービスが
   # 「セカンダリインスタンス」として毎回 exit 0 する。
@@ -161,6 +163,10 @@
   };
   home.file.".local/bin/clipboard-picker" = {
     source = ../scripts/clipboard-picker;
+    executable = true;
+  };
+  home.file.".local/bin/monitor-power" = {
+    source = ../scripts/monitor-power;
     executable = true;
   };
 }
