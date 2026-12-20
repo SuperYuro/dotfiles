@@ -56,14 +56,16 @@
 
   # ---- cliphist: クリップボード履歴 (wl-clipboard 連携) ----
   # 履歴ピッカーは niri の Ctrl+Alt+V (scripts/clipboard-picker)。
+  # cliphist 0.7 には `daemon` サブコマンドがない (store|list|decode|…)
+  # ため、公式ドキュメント通り wl-paste --watch でストアを起動する。
   systemd.user.services.cliphist = {
     Unit = {
-      Description = "Clipboard history daemon (cliphist)";
+      Description = "Clipboard history store (cliphist via wl-paste --watch)";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
     };
     Service = {
-      ExecStart = "${pkgs.cliphist}/bin/cliphist daemon";
+      ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste --watch ${pkgs.cliphist}/bin/cliphist store";
       Restart = "on-failure";
     };
     Install.WantedBy = [ "graphical-session.target" ];
@@ -99,15 +101,21 @@
   };
 
   # ---- tray アプレット ----
+  # nm-applet --indicator は tray (StatusNotifier host = waybar) がないと
+  # 即正常終了してしまうため、waybar の後に起動する。
   systemd.user.services.nm-applet = {
     Unit = {
       Description = "NetworkManager tray applet";
       PartOf = [ "graphical-session.target" ];
-      After = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" "waybar.service" ];
+      Wants = [ "waybar.service" ];
     };
     Service = {
+      # waybar の StatusNotifierWatcher 登録に数十 ms 勝てないと exit 0 で
+      # 終わるため、正常終了でも再起動する (通常 1 リトライで着地)。
       ExecStart = "${pkgs.networkmanagerapplet}/bin/nm-applet --indicator";
-      Restart = "on-failure";
+      Restart = "always";
+      RestartSec = 3;
     };
     Install.WantedBy = [ "graphical-session.target" ];
   };

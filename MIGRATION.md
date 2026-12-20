@@ -98,7 +98,7 @@ GDM + GNOME は削除し、ログイン画面は **greetd + regreet** (cage 経�
 | クリップボード履歴 | cliphist + wl-clipboard | `home/programs/session.nix` + `home/scripts/clipboard-picker` |
 | スクショ | niri 内蔵 UI + grim/slurp | `home/scripts/screenshot` |
 | polkit / tray | polkit-gnome, nm-applet, blueman | `home/programs/session.nix` |
-| 日本語入力 | fcitx5 + Mozc (input-method-v2) | `home/programs/fcitx5.nix` (user service 化) |
+| 日本語入力 | fcitx5 + Mozc (input-method-v2) | `home/programs/fcitx5.nix` (設定のみ。起動は NixOS autostart) |
 | portal | xdg-desktop-portal-gtk | `hosts/nixos/configuration.nix` |
 
 サービスはすべて systemd user service で `graphical-session.target` 経由
@@ -159,6 +159,20 @@ regreet で「Niri」セッションを選んでログイン。
 - **keybind のキー名は XKB 名前**: `Enter` は無効で `Return` を使う
   ( tty1 に parse error が出るが niri 自体は起動継続する)。
   設定変更後は `niri validate` で検証できる
+- **mako 1.11**: 旧 `background` オプションは `background-color` に改名。
+  誤ると "[config:N] Failed to parse option" で起動失敗する。
+  オフライン検証可: `mako -c cfg` が "failed to create display" まで行けば
+  設定自体は OK
+- **cliphist (nixpkgs 0.7)**: `daemon` サブコマンドはない
+  (store|list|decode|…)。常駐は `wl-paste --watch cliphist store` が正
+- **waybar (HM)**: 既定の target は tray.target のみで niri では起動しない。
+  `programs.waybar.systemd.targets = [ "graphical-session.target" ];` が必要。
+  起動していないと tray (StatusNotifier) ホスト不在で nm-applet が即終了する
+  → nm-applet は waybar.service の後 (After/Wants) に起動させておく
+- **fcitx5 は手動サービス不要**: NixOS の i18n.inputMethod が置く
+  xdg autostart (app-org.fcitx.Fcitx5@autostart.service) が
+  niri.service の Wants=xdg-desktop-autostart.target で自動起動する。
+  二重に定義すると後のインスタンスは exit 0 する
 
 ## 画面共有 (Meet / Zoom) を有効にするには
 

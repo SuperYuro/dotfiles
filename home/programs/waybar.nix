@@ -11,7 +11,7 @@
       main = {
         layer = "top";
         position = "top";
-        height = 30;
+        height = 34; # 30 だと "less than the minimum height: 34 required by the modules" 警告
         modules-left = [ "niri/workspaces" ];
         modules-center = [ "niri/window" ];
         modules-right = [ "tray" "pulseaudio" "cpu" "memory" "clock" ];
@@ -20,7 +20,7 @@
           format = "{name}";
         };
         "niri/window" = {
-          format = "{app_name} - {title}";
+          format = "{app_id} - {title}"; # sway と違い app_name ではなく app_id
           separate-outputs = true;
         };
         tray = {
@@ -44,6 +44,11 @@
         };
       };
     };
+    # デフォルトの target は tray.target のみ (sway/hyprland 前提)。
+    # niri では graphical-session.target を生やすのは niri.service だけなので
+    # こちらに紐付ける。がないと waybar が起動せず、tray 頼みの
+    # nm-applet 等も即終了してしまう。
+    systemd.targets = [ "graphical-session.target" ];
     style = ../files/waybar/style.css; # この HM リビジョンでは styleFile ではなく style
   };
 }

@@ -8,9 +8,12 @@
     enable = true;
     settings = {
       font = "PlemolJP Console NF 11";
-      background = "#eff1f5F2";
+      # mako 1.11 では旧 `background` は廃止され `background-color` に改名
+      # (名前を誤ると "[config:N] Failed to parse option" で起動に失敗する)。
+      # #rrggbbaa 形式 (末尾 f2 = 95% 不透明) はそのまま使える。
+      background-color = "#eff1f5f2";
       text-color = "#4c4f69";
-      border-color = "#8839EF";
+      border-color = "#8839ef";
       border-size = 2;
       border-radius = 8;
       padding = "8,12";
@@ -21,6 +24,9 @@
       "urgency=critical" = {
         border-color = "#d20f39";
         default-timeout = 0;
+      };
+      "urgency=low" = {
+        border-color = "#9ca0b0";
       };
     };
   };

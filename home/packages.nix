@@ -29,6 +29,7 @@
     # mako.nix, fuzzel.nix, session.nix) で有効化。ここではバイナリのみ。
     grim                # スクショ (scripts/screenshot)
     slurp               # 範囲選択 (scripts/screenshot)
+    cliphist            # クリップボード履歴 (session.nix のサービス + ~/.local/bin/clipboard-picker)
     swaybg              # 壁紙 (単色。session.nix のサービスから参照)
     networkmanagerapplet  # tray: Wi-Fi 等 (session.nix)
     blueman             # tray: Bluetooth (session.nix)
