@@ -1,0 +1,60 @@
+/* waybar — catppuccin-latte (foot / starship / btop と統一) */
+
+* {
+  font-family: "PlemolJP Console NF", sans-serif;
+  font-size: 13px;
+}
+
+window#waybar {
+  background: #eff1f5;
+  color: #4c4f69;
+  border-bottom: 1px solid #9ca0b0;
+}
+
+.modules-left {
+  padding-left: 4px;
+}
+
+#workspaces button {
+  padding: 0 10px;
+  color: #6c6f85;
+  background: transparent;
+  border-radius: 6px;
+  margin: 4px 2px;
+}
+
+#workspaces button.focused,
+#workspaces button.active {
+  color: #eff1f5;
+  background: #8839ef;
+}
+
+#workspaces button.urgent {
+  background: #d20f39;
+  color: #eff1f5;
+}
+
+#window {
+  color: #5c5f77;
+}
+
+#tray,
+#pulseaudio,
+#cpu,
+#memory,
+#clock {
+  padding: 0 8px;
+}
+
+#clock {
+  color: #8839ef;
+}
+
+tooltip {
+  background: #eff1f5;
+  border: 1px solid #9ca0b0;
+}
+
+tooltip label {
+  color: #4c4f69;
+}

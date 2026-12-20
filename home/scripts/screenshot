@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# 範囲キャプチャ: slurp + grim → ~/Pictures/Screenshots に保存 + クリップボードへ。
+# niri key-bind: Shift+Print (home/files/niri/config.kdl)。
+set -euo pipefail
+
+dir="$HOME/Pictures/Screenshots"
+mkdir -p "$dir"
+file="$dir/$(date +Screenshot-%Y-%m-%d_%H-%M-%S.png)"
+
+# grim が "-" に出力 → tee で保存しつつパイプ → wl-copy
+grim -g "$(slurp)" - | tee "$file" | wl-copy
+
+notify-send -u low "スクリーンショット" "$file"

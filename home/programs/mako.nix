@@ -1,0 +1,43 @@
+# mako — 通知デーモン (catppuccin-latte)
+#
+# 注意: この HM リビジョンではモジュール名が services.mako (programs ではない)。
+# settings にグローバル設定とセクション (attrs) を混在できる。
+{ pkgs, ... }:
+{
+  services.mako = {
+    enable = true;
+    settings = {
+      font = "PlemolJP Console NF 11";
+      background = "#eff1f5F2";
+      text-color = "#4c4f69";
+      border-color = "#8839EF";
+      border-size = 2;
+      border-radius = 8;
+      padding = "8,12";
+      width = 360;
+      default-timeout = 6000;
+      max-icon-size = 48;
+
+      "urgency=critical" = {
+        border-color = "#d20f39";
+        default-timeout = 0;
+      };
+    };
+  };
+
+  # HM の services.mako は D-Bus 起動に任せる実装だが、niri セッションでは
+  # graphical-session.target に紐付けた自前サービスで確実に起動する
+  # (先に名前を取っているため D-Bus 起動と二重起動にはならない)。
+  systemd.user.services.mako = {
+    Unit = {
+      Description = "Notification daemon (mako)";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.mako}/bin/mako";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+}

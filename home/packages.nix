@@ -24,6 +24,15 @@
     xsel
     wl-clipboard
 
+    # --- Wayland セッション (niri) 周辺 ---
+    # 本体・バー・通知・ランチャー・ロックは programs/*.nix (waybar.nix,
+    # mako.nix, fuzzel.nix, session.nix) で有効化。ここではバイナリのみ。
+    grim                # スクショ (scripts/screenshot)
+    slurp               # 範囲選択 (scripts/screenshot)
+    swaybg              # 壁紙 (単色。session.nix のサービスから参照)
+    networkmanagerapplet  # tray: Wi-Fi 等 (session.nix)
+    blueman             # tray: Bluetooth (session.nix)
+
     # Neovim: vim.pack / treesitter パーサのビルドに必要
     gcc
 

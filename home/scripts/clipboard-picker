@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# cliphist の履歴を fuzzel でピッカー表示 → 選択物をクリップボードへ復元。
+# niri key-bind: Ctrl+Alt+V (home/files/niri/config.kdl)。
+set -euo pipefail
+
+cliphist list | fuzzel --dmenu -l 15 -p "clipboard> " | cliphist decode | wl-copy

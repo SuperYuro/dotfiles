@@ -19,15 +19,19 @@
     ./programs/fcitx5.nix
     ./programs/fish.nix
     ./programs/foot.nix
+    ./programs/fuzzel.nix
     ./programs/gh.nix
     ./programs/git.nix
     ./programs/lazygit.nix
     ./programs/lsd.nix
+    ./programs/mako.nix
     ./programs/mise.nix
     ./programs/neovim.nix
     ./programs/niri.nix
+    ./programs/session.nix
     ./programs/starship.nix
     ./programs/tmux.nix
+    ./programs/waybar.nix
     ./programs/yt-dlp.nix
     ./programs/zsh.nix
   ];
