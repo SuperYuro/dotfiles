@@ -1,8 +1,8 @@
 # dotfiles-old からの移行メモ
 
 旧 `~/dotfiles-old` (Makefile + symlink 方式) から設定を移植しました。
-※ DE (GNOME/GDM) はのちに niri + greetd/regreet へ置き換え済み
-(下記「GNOME → niri 移行」参照)。
+※ DE (GNOME/GDM) → niri (スクロールタイル型) → labwc (スタッキング / オーバーラップ型)
+　と置き換え済み。現行 WM は **labwc** (下記「niri → labwc 移行」参照)。
 
 ## 初回 `nixos-rebuild switch` の前に
 
@@ -71,7 +71,7 @@ fcitx5 はセッション再起動 (ログアウト/ログイン) で反映さ�
 - [ ] `tmux` → prefix `C-x`、Catppuccin 風ステータスバー
 - [ ] `git diff` → delta による 2 桁行番号 + サイドバイサイド
 - [ ] `btop` / `lsd --tree` / `bat somefile` → Latte 配色
-- [ ] fcitx5 起動・Mozc 入力ができる (当時: GNOME Wayland。現: niri → 下記チェックリスト)
+- [ ] fcitx5 起動・Mozc 入力ができる (当時: GNOME Wayland。現: labwc → 下記チェックリスト)
 - [ ] alacritty / foot → PlemolJP Console NF で表示される
 - [ ] `mise install` → node / go / rust が入る (`mise ls`)
 - [ ] nvim 起動時に vim.pack がプラグインを取得する
@@ -79,9 +79,10 @@ fcitx5 はセッション再起動 (ログアウト/ログイン) で反映さ�
 
 ---
 
-# GNOME → niri 移行 (2026-12-20)
+# GNOME → niri 移行 (2026-12-20)  ※歴史。現行は labwc (次セクション)
 
-軽量 Wayland 環境として **niri** (スクロールタイル型コンポジタ) を採用。
+> 本セクションは niri 時代の記録。その後 labwc (オーバーラップ / スタッキング型)
+> へ移行した (下記「niri → labwc 移行」)。niri 時代の keybind 表等は参考保存。
 GDM + GNOME は削除し、ログイン画面は **greetd + regreet** (cage 経由)。
 
 ## 構成
@@ -201,4 +202,126 @@ niri には xdg-desktop-portal の ScreenCapture 実装がないため、共有�
      `services.displayManager.gdm.enable = true;`
      `services.desktopManager.gnome.enable = true;`
      を復活 (xwayland / portal / pam は残して可)
+3. `sudo nixos-rebuild switch --flake .#hinotori && reboot`
+
+---
+
+# niri → labwc 移行 (2026-12-21)
+
+タイル型 (niri) ではなく **オーパーラップ / スタッキング型** を使いたいという要望で
+**labwc** (Openbox 仕様準拠の wlroots コンポジタ) へ移行。niri は撤去した。
+regreet のセッション一覧には labwc のみが残る。
+
+## 採用した labwc の特徴 (実機検証済み)
+
+- NixOS 側に **`programs.labwc`** モジュールあり。これが systemPackages (labwc /
+  labwc.desktop)、swaylock PAM、polkit / dconf / xwayland、xdg-desktop-portal-wlr、
+  `runXdgAutostartIfNone` をまとめて有効化する。
+- labwc は **起動時に自力で `graphical-session.target` を有効化**し dbus の
+  activation env も更新する (niri-session 相当の wrapper 不要)。niri 時代と
+  同じ `graphical-session.target` 前提の user サービスがそのまま動く。
+- **ext-session-lock** (= swaylock) / **input-method-v2** (= fcitx5) /
+  **wlr-output-power-management-v1** (= DPMS / wlopm) / **zwlr-foreign-toplevel**
+  (= waybar taskbar) / **ext-workspace-manager** (= waybar workspaces) を実装。
+- labwc 0.20.2 には overview がない (niri の Mod+O 相当は client-list-combined-menu
+  で代替)。Home Manager に programs.labwc モジュールは無いので niri と同じ
+  `files/` + `xdg.configFile` symlink 方式。
+
+## 構成 (差分中心)
+
+| 役割 | niri 時代 | labwc |
+|---|---|---|
+| WM | niri 26.04 (systemPackages) | **`programs.labwc.enable`** (`hosts/nixos/configuration.nix`) |
+| WM 設定 | `home/files/niri/config.kdl` | `home/files/labwc/{rc.xml,menu.xml,environment}` + themes (`home/programs/labwc.nix`) |
+| テーマ | (niri 内蔵) | Openbox 互換 themerc (Catppuccin-Latte) を `xdg.dataFile` |
+| バー | waybar `niri/workspaces`+`niri/window` | waybar **`wlr/workspaces`**+**`wlr/taskbar`** |
+| DPMS | `niri msg action power-off-monitors` | **wlopm** + `home/scripts/monitor-power` |
+| スクショ | niri 内蔵 UI | grim/slurp (`home/scripts/screenshot` に full/window モード追加) |
+| portal | gtk (+gnome 検討) | **xdg-desktop-portal-wlr** (programs.labwc が有効化)。labwc 同梱 portals.conf |
+
+## 主要 keybind (labwc。W = Super) — niri からの写像
+
+スタッキング型では「列移動 / 合体 / 分離 / プリセット幅」が意味を失うため、
+スナップ (ToggleSnapToEdge) / 最大化 / シェードへ再割り当てした。
+ワークスペース・モニター間・起動系は niri と同キーに揃えてある。
+
+| Key | 動作 | 備考 |
+|---|---|---|
+| `W-Return`/`W-t` / `W-d` | foot / fuzzel | niri と同じ |
+| `W-h/j/k/l`・矢印 | 左右上下へスナップ (半画面) | niri のフォーカス移動位置を流用 |
+| `W-c` | 中央スナップ | niri Mod+C (center-column) 相当 |
+| `W-f` / `W-S-f` / `W-S-u` | 最大化 / フルスクリーン / スナップ解除 | |
+| `W-s` / `W-S-d` / `W-m` | シェード / 全最小化 / 最小化 | labwc 独有 |
+| `A-Tab`/`W-Tab` | ウィンドウ切替 (thumbnail OSD) | |
+| `W-o` | 全ワークスペースの窓一覧 | niri Mod+O 相当 |
+| `A-Space` | 窓メニュー | |
+| `W-1..9` / `W-C-1..9` / `W-PageUp/Dn` | ワークスペース移動 / 送る | niri と同じ |
+| `W-S-矢印` / `W-C-S-矢印` | モニター間フォーカス / 窓移動 | niri と同じ |
+| `Print`/`C-Print`/`A-Print` | スクショ (範囲 / 画面 / ウィンドウ) | niri 内蔵 UI の代替 |
+| `C-A-v` | クリップボード履歴 | niri と同じ |
+| `W-A-l` | swaylock | niri と同じ |
+| `W-S-p` | 全モニター電源 OFF (入力で復帰) | niri power-off-monitors 相当 |
+| `W-S-r` | labwc 設定再読み込み (Reconfigure) | niri の hot-reload 相当 |
+| `W-Escape` | キーバインド一時無効化 (VM 等に渡す) | niri inhibit 相当 |
+| `W-S-e` / `C-A-Delete` | labwc 終了 | niri と同じ |
+| 音量キー (XF86…) | wpctl (ロック中でも可) | niri と同じ |
+
+## 適用済み手順
+
+```bash
+cd ~/dotfiles
+git add -A && git commit -m "niri を labwc (オーバーラップ型) へ移行"
+sudo nixos-rebuild switch --flake .#hinotori
+```
+
+**有効化は済** (2026-12-21: dry-build → switch 成功、labwc 0.20.2 / niri 撤去 /
+regreet 一覧に labwc / config symlink 確認済)。次のログインから labwc。
+
+## niri → labwc で起きた変更の検証
+
+- [x] `programs.labwc.enable` 有効、`environment.systemPackages` から niri 削除
+- [x] `/run/current-system/sw/share/wayland-sessions/` に labwc.desktop のみ
+- [x] `~/.config/labwc/{rc.xml,menu.xml,environment}` と themes symlink
+- [x] `labwc --version` → 0.20.2 (+xwayland +nls +rsvg +libsfdo)
+- [ ] (要ログイン) regreet で「labwc」セッションで起動できる
+- [ ] (要ログイン) `systemctl --user is-active graphical-session.target`
+      (labwc は自力で target を上げる。niri のように別ラッパー不要)
+- [ ] (要ログイン) 日本語入力 (foot / Firefox で Mozc)
+- [ ] (要ログイン) waybar: `wlr/workspaces` (9 面) + `wlr/taskbar` + tray
+- [ ] (要ログイン) `W-d` fuzzel / `W-Return` foot / スナップ / ワークスペース移動
+- [ ] (要ログイン) swayidle 放置 → swaylock → `W-S-p` 電源 OFF → 復帰
+- [ ] (要ログイン) `Print`/`C-Print`/`A-Print` スクショ、`C-A-v` 履歴
+- [ ] (要ログイン) Firefox 画面共有 (wlr portal で動くはず)
+
+## はまりポイント / 注意 (labwc)
+
+- **`programs.labwc` を使う**: 昔ながらに systemPackages だけ入れると swaylock PAM /
+  portal / autostart / graphical-desktop 等を自力で揃えることになる。モジュール経由が楽。
+- **wlopm は出力名が必須**: `wlopm --off` 単体では `ERROR: '--off' needs an output name`。
+  引数なし `wlopm` は全出力一覧 ("NAME on|off") を出すので、`monitor-power` スクリプトで
+  列挙して順に処理している (swayidle / W-S-p 経由)。
+- **labwc の Execute は execvp** (~ は展開されるが shell は通さない): rc.xml の
+  PATH 依存を避けるためスクリプトは `$HOME/.local/bin/...` 絶対パスで呼ぶ。
+  user 環境 PATH には `~/.local/bin` と `~/.nix-profile/bin` が入っている。
+- **waybar**: niri の `niri/*` モジュールは使えない。`wlr/workspaces` は存在
+  (sort-by-name 使用)。taskbar の format を `{icon}` にするとツールチップのみに。
+- **fcitx5 起動**: labwc が XDG autostart を読み、加えて NixOS の
+  `runXdgAutostartIfNone` (programs.labwc 経由) も有効なので手動サービスは不要。
+
+## 画面共有 (Meet / Zoom) — labwc
+
+niri 時代と違い **xdg-desktop-portal-wlr** を使う (programs.labwc が有効化、
+labwc 同梱の `labwc-portals.conf` が labwc 環境で優先)。従って extraPortals へ
+`xdg-desktop-portal-gnome` を足す手順は不要。Firefox で共有が効かなければ
+`systemctl --user status xdg-desktop-portal` と portal 設定を確認。
+
+## ロールバック
+
+1. `git revert` 対象 (新しい順):
+   - `docs: MIGRATION.md に niri → labwc 移行を追記`
+   - `home: 周辺を labwc 前提へ見直し (waybar wlr / swayidle wlopm / script)`
+   - `home: labwc 設定追加、niri 撤去`
+   - `nixos: niri を labwc (programs.labwc) に置換`
+2. あるいは直接 `configuration.nix` に `environment.systemPackages = [ pkgs.niri ];`
+   を戻し `programs.labwc.enable = false;`、HM は niri.nix を復活 (git 履歴に残存)。
 3. `sudo nixos-rebuild switch --flake .#hinotori && reboot`
