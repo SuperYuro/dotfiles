@@ -6,8 +6,9 @@
 {
   services.mako = {
     enable = true;
-    # デフォルト (null) だとバイナリ (mako / makoctl / notify-send) が
-    # PATH に入らないので明示的にインストールする。
+    # デフォルト (null) だと mako / makoctl が PATH に入らないので明示的に
+    # インストールする。notify-send は mako には同梱されておらず libnotify
+    # 由来 (home/packages.nix 参照)。
     package = pkgs.mako;
     settings = {
       font = "PlemolJP Console NF 11";
