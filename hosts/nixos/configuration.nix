@@ -40,31 +40,32 @@
     LC_TIME = "ja_JP.UTF-8";
   };
 
-  # ---- Wayland デスクトップ: labwc + greetd/regreet ----
-  # GNOME/GDM → niri (スクロールタイル型) → labwc (スタッキング / オーバーラップ型) と移行。
+  # ---- Wayland デスクトップ: labwc + ly ----
+  # GNOME/GDM → niri + greetd/regreet → labwc + greetd/regreet → **ly** (TUI DM) と移行。
+  # ly は greetd を使わない単体の display manager (services.greetd は無効化される)。
+  #   - セッション一覧: sessionData (programs.labwc が登録する sessionPackages の
+  #     labwc.desktop) を /etc/ly/config.ini の waylandsessions 経由で参照
+  #   - PAM サービス "ly" / セッションラッパー (setup_cmd) はモジュール内蔵
+  #   - tty1 固定。設定は services.displayManager.ly.settings (ini) から
   # GNOME に戻す場合 (ロールバック):
-  #   1. 下記の services.displayManager.regreet を削除/コメントアウト
+  #   1. 下記の services.displayManager.ly を削除/コメントアウト
   #   2. 以下を復活:
   #        services.displayManager.gdm.enable = true;
   #        services.desktopManager.gnome.enable = true;
   #   3. nixos-rebuild switch (詳細は MIGRATION.md)
-  services.displayManager.regreet = {
-    enable = true; # services.greetd + cage も自動的に有効化される
-    font = {
-      package = pkgs.plemoljp-nf;
-      name = "PlemolJP Console NF";
-      size = 14;
-    };
-    settings = {
-      appearance.greeting_msg = "hinotori";
-    };
+  services.displayManager.ly = {
+    enable = true;
+    # X11 セッションは起動しない (XWayland は labwc 内で完結するため不要)
+    x11Support = false;
   };
 
   # ---- labwc (スタッキング型 Wayland コンポジタ) ----
   # programs.labwc モジュールが以下をまとめて有効化する:
-  #   - environment.systemPackages = [ labwc ] (labwc.desktop を
-  #     /run/current-system/sw/share/wayland-sessions に露出 → regreet の
-  #     セッション一覧に出る)
+  #   - environment.systemPackages = [ labwc ] + services.displayManager.sessionPackages
+  #     (labwc.desktop が greeter のセッション一覧に出る。
+  #     ly は sessionData 経由で参照するため sessionPackages 側が本体)
+  #   - sessionPackages は SDDM 等 DM 用だが、ly の /etc/ly/config.ini の
+  #     waylandsessions も同じ sessionData ディレクトリを指す
   #   - security.pam.services.swaylock / polkit / dconf / xwayland /
   #     services.graphical-desktop
   #   - xdg-desktop-portal-wlr + wlroots 環境向け portal 設定 (wlr, gtk)
@@ -74,7 +75,9 @@
   # activation environment も更新する (niri での niri-session 相当の wrapper 不要)。
   programs.labwc.enable = true;
 
-  # wayland-sessions を regreet から検出させるために必須 (niri 時代から継続)。
+  # wayland-sessions をシステムプロファイルに露出 (greetd/regreet 時代の遺残。
+  # ly は sessionData 参照なので必須ではないが、niri 環境へのロールバック時にも
+  # 必要なので无害として維持)。
   environment.pathsToLink = [ "/share/wayland-sessions" ];
 
   # swaylock の PAM 認証 (programs.labwc 側でも有効化されるが、依存を明示するため
