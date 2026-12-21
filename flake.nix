@@ -14,10 +14,14 @@
     # Pi コーディングエージェント。`stable` ブランチに追従。
     # nixpkgs は overlay 経由でホスト側のものを使うため、Pi 側の入力は無視される。
     pi.url = "github:earendil-works/pi/stable";
+
+    # Neovim 設定フレームワーク。公式方針に従い nixpkgs は追従させない
+    # (nixvim 自身がテスト済みの nixpkgs をピン留めする)。
+    nixvim.url = "github:nix-community/nixvim";
   };
 
   outputs =
-    { nixpkgs, home-manager, pi, ... }:
+    { nixpkgs, home-manager, pi, nixvim, ... }:
     {
       nixosConfigurations.hinotori = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
@@ -28,7 +32,12 @@
             nixpkgs.overlays = [ pi.overlays.default ];
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            home-manager.users.yuro = import ./home/home.nix;
+            home-manager.users.yuro = {
+              imports = [
+                ./home/home.nix
+                nixvim.homeModules.nixvim
+              ];
+            };
           }
         ];
       };

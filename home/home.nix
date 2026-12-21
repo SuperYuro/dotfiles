@@ -27,7 +27,7 @@
     ./programs/mako.nix
     ./programs/labwc.nix
     ./programs/mise.nix
-    ./programs/neovim.nix
+    ./programs/nixvim.nix
     ./programs/session.nix
     ./programs/starship.nix
     ./programs/tmux.nix

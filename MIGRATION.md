@@ -50,7 +50,7 @@ fcitx5 はセッション再起動 (ログアウト/ログイン) で反映さ�
 | starship.toml | `home/programs/starship.nix` (fish のみで初期化) |
 | bat / btop / gh / lazygit / lsd / yt-dlp | 各自の `home/programs/*.nix` |
 | mise config.toml | `home/programs/mise.nix` — 言語ランタイム (node/go/rust) のみに。他ツールは Nix (→ `home/packages.nix`) |
-| nvim (vim.pack 構成) | `home/files/nvim` (生ファイル symlink。プラグインは実行時インストール) |
+| nvim (vim.pack 構成) | 当初 `home/files/nvim` (生ファイル symlink) → **その後 NixVim へ移行** (下記「vim.pack → NixVim 移行」参照) |
 | emacs init.el | `home/files/emacs` (use-package/MELPA は実行時のまま) |
 | alacritty.toml | `home/programs/alacritty.nix` (macOS 用 shell パスは除去) |
 | foot.ini | `home/programs/foot.nix` (Catppuccin テーマは `home/files/foot/themes/` に同梱) |
@@ -378,3 +378,105 @@ labwc 同梱の `labwc-portals.conf` が labwc 環境で優先)。従って extr
    };
    ```
 3. `sudo nixos-rebuild switch --flake .#hinotori && reboot`
+
+---
+
+# vim.pack → NixVim 移行 (2026-12-22)
+
+Neovim 設定を **NixVim** (nix-community/nixvim、Home Manager モジュール) へ移行した。
+旧 `home/files/nvim` (生 Lua + vim.pack 実行時インストール) と `home/programs/neovim.nix` は削除済み。
+
+## 採用方針
+
+| 項目 | 内容 |
+|---|---|
+| フレームワーク | `inputs.nixvim = github:nix-community/nixvim`。**nixpkgs は追従させない** (公式推奨。nixvim 自身がテスト済み nixpkgs をピン留めし、独自インスタンスでビルドする) |
+| 統合 | flake 内の `home-manager.users.yuro` の imports に `nixvim.homeModules.nixvim` を追加。HM の `useGlobalPkgs=true` と共存可 (nixvim 側は既定で自前 pkgs) |
+| 設定ファイル | `home/programs/nixvim.nix` (HM スコープの入口) + `home/nixvim/*.nix` (nixvim スコープ。`programs.nixvim.imports` 経由で読み込み、prefix なしで書ける) |
+| LSP / ツール | **Mason 廃止 → 全サーバー nixpkgs 提供版** (`lsp.servers.*`)。formatter も `conform-nvim.autoInstall` により nixpkgs パッケージが nvim ラッパーの PATH に自動投入される |
+| 構成 | 完全宣言型。statusline/tabline は自作 Lua を廃止し **lualine** へ。incline は内蔵 render 採用 |
+| 実機検証済み | `nvim 0.12.6` (nixvim ピン版)。ui2 有効・treesitter パーサ 319 個・全プラグイン setup・keymap / :T / catppuccin-latte / diagnostics 設定を確認 |
+
+## 設定の入り方 (wrapRc について)
+
+NixVim は standalone だと init をバイナリに埋め込むが、**HM モジュールでは `wrapRc = false` が既定**で、
+`xdg.configFile."nvim/init.lua"` (生成 init.lua) + `nvim/queries/...` としてインストールされる。
+`~/.config/nvim` は HM が管理するため、switch 時に旧 vim.pack 時代の symlink は自動的に置き換わる。
+
+## 旧 Lua → NixVim 対応表
+
+| 旧 | 新 (home/nixvim/) |
+|---|---|
+| plugin/options.lua | core.nix `opts` (`path`/`wildignore` は vim.opt の `"+="` 記法で追加。`formatoptions:append("r")` は `extraConfigLuaPre`) |
+| plugin/keymaps.lua | core.nix `keymaps` |
+| plugin/autocmds.lua | core.nix `autoCmd` + `plugins.lsp.keymaps` (diagnostic/lspBuf/extra)。documentHighlight は raw autocmd で移植 |
+| plugin/clipboard.lua | core.nix `clipboard.register = "unnamedplus"` + `providers.wl-copy` |
+| plugin/commands.lua (`:T`) | core.nix `userCommands.T` |
+| plugin/modes.lua | core.nix `extraConfigLuaPost` (モード別 cursorline 色。**唯一そのまま残った自作 Lua**) |
+| plugin/statusline.lua / tabline.lua | statusline.nix = **lualine** (branch/filename + extensions=["aerial"] で breadcrumbs + LSP クライアント raw 成分 / tabline は "tabs" + fmt)。旧 statusline の LSP progress 文字列表示は非対応 (デグレ) |
+| after/plugin/colorscheme.lua | ui.nix `colorschemes.catppuccin.settings` (flavour=latte 等そのまま) |
+| after/plugin/ui.lua | ui.nix (indent-blankline / rainbow-delimiters / todo-comments / which-key) |
+| after/plugin/incline.lua | ui.nix `extraPlugins` (incline-nvim) + setup。**自作 render は廃止し内蔵 render** (diagnostics + git diff 件数) |
+| after/plugin/completion.lua | completion.nix `plugins.blink-cmp.settings` |
+| after/plugin/editor.lua | editing.nix (autopairs / ts-autotag / hop) |
+| after/plugin/git.lua | git.nix (gitsigns / neogit / diffview / git-conflict) |
+| after/plugin/lsp.lua | lsp.nix。Mason の `ensure_installed` → `lsp.servers.{clangd, rust_analyzer, lua_ls, gopls, dockerls, docker_compose_language_service, html, cssls, vtsls, svelte, astro, tailwindcss, biome, eslint, pyrefly, ruff, taplo, gleam}` を個別 enable。**roslyn.nvim (実行時 DL) → `lsp.servers.roslyn_ls` (nixpkgs roslyn-ls)**。gleam も nixpkgs 版 |
+| after/plugin/conform.lua | lsp.nix `plugins.conform-nvim`。prettier/biome 排他選択 + rustywind 条件のみ raw 関数で移植 |
+| after/plugin/treesitter.lua | treesitter.nix。**パーサは nixpkgs 提供 (既定で全 grammar = 319 個)**。実行時ビルド不要のため FileType で `vim.treesitter.start()` する自前 autocmd と gcc 依存を廃止 |
+| after/plugin/telescope.lua | telescope.nix (既知拡張 file-browser/undo は `extensions.*`、emoji は `extraPlugins` + raw load_extension) |
+| after/plugin/test.lua | test.nix `plugins.neotest.adapters.{golang, dotnet}` |
+| after/ftplugin/{qf,help}.lua | core.nix `autoCmd` FileType qf/help |
+| init.lua の ui2 有効化 | core.nix `extraConfigLuaPre` の pcall (nixvim がビルドする nvim 0.12.6 で動作確認済) |
+
+## 注意点 / はまりポイント (実測)
+
+- **`nixvim.homeModules.nixvim`** を import した input は flake の outputs 引数に名前を列挙しないと
+  (`{ nixpkgs, ..., nixvim, ... }`)「undefined variable nixvim」になる
+- **vim オプションは `opts`** (`options` は NixOS モジュール構文と衝突してエラー)
+- `opts` は生の `vim.opt[k] = v` に変換される。list オプションの追加は `"+=..."` 記法で OK だが、
+  **flag オプション (formatoptions 等) では `"+=x"` は使えず E539 になる** → `extraConfigLuaPre` で
+  `vim.opt.formatoptions:append("r")`
+- ユーザーコマンドは `userCommands` (command = mkRaw "...")
+- **`lsp` は `plugins.lsp`** (トップレベル `lsp` は onAttach/inlayHints のエイリアスのみ)。
+  `plugins.lsp.keymaps.diagnostic/lspBuf` は**文字列アクション専用** (raw 関数は `extra` へ)
+- keymap の `desc` はトップレベルではなく **`options.desc`**
+- colorscheme は `plugins.catppuccin` ではなく **`colorschemes.catppuccin`**
+- **ライセンス unfree (非商用) プラグイン**: git-conflict.nvim と telescope-emoji.nvim。
+  `programs.nixvim.nixpkgs.config.allowUnfreePackages` で明示許可 (home/programs/nixvim.nix)。
+  不要なら各モジュールで enable = false にして許可リストからも削除すること
+- **nvim-snippets は nvim-cmp 前提**で setup 時に `require'cmp'` 失敗 → blink.cmp 構成では入れない
+  (blink.cmp の snippets ソースは組み込み。旧構成にもスニペット収集プラグインは無かった)
+- `plugins.lsp.servers.rust_analyzer` は cargo/rustc を実行環境に要求する警告を出す。
+  mise の rust が PATH に居れば OK (nvim ラッパーは元の PATH を維持する)
+- 検証は `nix build` 後に生成的 init.lua を XDG_CONFIG_HOME で差し替えて headless で
+  `require`/`maparg`/`vim.lsp.config.*` を確認するのが確実 (旧 ~/.config/nvim が
+  残っているとそちらが読み込まれる点に注意。実環境では switch で消える)
+
+## 検証方法 (switch 前)
+
+```bash
+# nixvim のラッパーを直接ビルド
+nix build --no-link '.#nixosConfigurations.hinotori.config.home-manager.users.yuro.programs.nixvim.build.package'
+
+# 生成的 init.lua (HM が ~/.config/nvim/init.lua として配置するものと同じ)
+nix build --out-link /tmp/initlink --impure --expr \
+  'let f = builtins.getFlake (toString ./.); in f.nixosConfigurations.hinotori.config.home-manager.users.yuro.programs.nixvim.build.initSource'
+mkdir -p /tmp/nvc/nvim && ln -sf /tmp/initlink /tmp/nvc/nvim/init.lua
+XDG_CONFIG_HOME=/tmp/nvc <built-nvim>/bin/nvim --headless "+q"   # エラーなしを確認
+```
+
+## switch 後の掃除 (任意)
+
+```bash
+# vim.pack / Mason の残骸 (旧 HM 世代の ~/.config/nvim symlink は switch で消える)
+rm -rf ~/.local/share/mason
+rm -rf ~/.local/share/nvim/site/pack/*   # vim.pack が置いた pack 群 (存在する場合)
+```
+
+## ロールバック
+
+1. `git revert` 対象:
+   - `nvim: vim.pack 構成を NixVim へ移行`
+2. または flake の `nixvim` input / imports を戻し、`home/files/nvim` と
+   `home/programs/neovim.nix` を git 履歴から復活、packages.nix の gcc を復元
+3. `sudo nixos-rebuild switch --flake .#hinotori`

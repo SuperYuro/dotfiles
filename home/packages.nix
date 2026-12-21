@@ -37,8 +37,8 @@
     networkmanagerapplet  # tray: Wi-Fi 等 (session.nix)
     blueman             # tray: Bluetooth (session.nix)
 
-    # Neovim: vim.pack / treesitter パーサのビルドに必要
-    gcc
+    # (旧 Neovim vim.pack / treesitter ビルド用の gcc は廃止。
+    # NixVim はパーサを nixpkgs 提供のビルド済みバイナリで使う)
 
     # フォント (alacritty / foot が "PlemolJP Console NF" を指定)
     plemoljp-nf
