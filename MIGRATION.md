@@ -3,6 +3,8 @@
 旧 `~/dotfiles-old` (Makefile + symlink 方式) から設定を移植しました。
 ※ DE (GNOME/GDM) → niri (スクロールタイル型) → labwc (スタッキング / オーバーラップ型)
 　と置き換え済み。現行 WM は **labwc** (下記「niri → labwc 移行」参照)。
+※ ログイン画面は greetd/regreet → **ly** (TUI DM) へ変更済み
+　(下記「regreet → ly 移行」参照)。
 
 ## 初回 `nixos-rebuild switch` の前に
 
@@ -324,4 +326,55 @@ labwc 同梱の `labwc-portals.conf` が labwc 環境で優先)。従って extr
    - `nixos: niri を labwc (programs.labwc) に置換`
 2. あるいは直接 `configuration.nix` に `environment.systemPackages = [ pkgs.niri ];`
    を戻し `programs.labwc.enable = false;`、HM は niri.nix を復活 (git 履歴に残存)。
+3. `sudo nixos-rebuild switch --flake .#hinotori && reboot`
+
+---
+
+# regreet → ly 移行 (2026-12-21)
+
+グリーターを軽量 TUI へ変更。greetd + regreet (GTK/cage) をやめ、
+単体 DM の **ly** (`services.displayManager.ly`) に置き換えた。
+
+## 構成
+
+| 項目 | 内容 |
+|---|---|
+| DM | ly 1.5.0 (`services.displayManager.ly.enable = true`)。greetd は無効化される |
+| tty | tty1 固定 (モジュール既定) |
+| セッション一覧 | `/etc/ly/config.ini` の `waylandsessions` = sessionData ディレクトリ。
+  programs.labwc が登録する `services.displayManager.sessionPackages` の labwc.desktop が出る |
+| セッション起動 | `setup_cmd` = `xsession-wrapper` (SDDM 等と同じ共通ラッパー。
+  graphical-session.target / dbus 環境の面倒は regreet 時代と同じ仕組み) |
+| PAM | サービス "ly" はモジュールが定義 |
+| x11Support | `false` (X11 セッションは起動しない。XWayland は labwc 内で完結) |
+| 設定 | `services.displayManager.ly.settings` (ini) で上書き可 (`/etc/ly/config.ini`) |
+
+## 移行時に確認済みのこと
+
+- `programs.labwc` の `sessionPackages` だけで ly のセッション一覧に
+  labwc が出る (pathsToLink 依存では無い)。pathsToLink は rollback 用に残置
+- ly の `path` (既定 `/run/current-system/sw/bin`) で labwc.desktop の
+  `Exec=labwc` が解決できる
+- xserver 無効構成でもビルド・起動 OK (`x_cmd`/`xauth_cmd` は空)
+- switch 直後に display-manager.service (ly) が起動、失敗ユニットなし。
+  `/nix/store/...-desktops/share/wayland-sessions/` = labwc.desktop のみ
+
+## 所感 / 注意点
+- ly は純粋な TUI。壁紙・マウス・テーマ性はゼロ (矢印/Tab でセッション選択)
+- ログイン画面で日本語入力は不可 (どのグリーターでも同じ)
+- `shadow` (パスワード非表示) 等は既定で有効。触るなら `ly.settings` 経由
+  (`/etc/ly/config.ini` を直接編集しない — switch で飛ぶ)
+
+## ロールバック (regreet へ戻す)
+
+1. `git revert` 対象: `nixos: ログイン画面を greetd/regreet から ly (TUI) に変更`
+2. あるいは `services.displayManager.ly` を消し、regreet ブロックを復活
+   (git 履歴にあり):
+   ```nix
+   services.displayManager.regreet = {
+     enable = true;
+     font = { package = pkgs.plemoljp-nf; name = "PlemolJP Console NF"; size = 14; };
+     settings.appearance.greeting_msg = "hinotori";
+   };
+   ```
 3. `sudo nixos-rebuild switch --flake .#hinotori && reboot`
