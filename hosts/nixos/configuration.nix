@@ -4,9 +4,16 @@
 {
   imports = [
     # インストーラが生成したハードウェア設定。
-    # 再スキャン時は: sudo nixos-generate-config && sudo cp /etc/nixos/hardware-configuration.nix <このリポジトリ>/hosts/nixos/
+    # 再スキャン時は: sudo nixos-generate-config --no-filesystems && sudo cp /etc/nixos/hardware-configuration.nix <このリポジトリ>/hosts/nixos/
+    #   (--no-filesystems: fileSystems は disko 側が供給するため重複定義を防ぐ)
     ./hardware-configuration.nix
+    # パーティション / ファイルシステム定義 (disko)。
+    # インストール時のフォーマット手順は MIGRATION.md 参照。
+    ./disko.nix
   ];
+
+  # btrfs (/ ・/home・/nix・/var/log・/var/lib/docker サブボリューム) をマウント可能に
+  boot.supportedFilesystems = [ "btrfs" ];
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
@@ -115,6 +122,13 @@
       dates = "weekly";
     };
   };
+
+  # データ置き場 (/var/lib/docker) は disko の @docker サブボリューム。
+  # 起動時は local-fs.target 経由で順序付けされるが、nixos-rebuild switch
+  # での初回有効化時にマウント前起動となるのを防ぐため明示的に順序付ける。
+  # (マウントユニット名: /var/lib/docker -> var-lib-docker.mount)
+  # (after のみ: ordering-only なので、マウントが存在しない環境でもエラーにならない)
+  systemd.services.docker.after = [ "var-lib-docker.mount" ];
 
   # zsh をシステム側でも有効化 (PATH への nix ディレクトリ導入のため。
   # ユーザー設定は Home Manager の programs.zsh)

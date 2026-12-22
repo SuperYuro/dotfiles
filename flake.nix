@@ -18,15 +18,21 @@
     # Neovim 設定フレームワーク。公式方針に従い nixpkgs は追従させない
     # (nixvim 自身がテスト済みの nixpkgs をピン留めする)。
     nixvim.url = "github:nix-community/nixvim";
+
+    # 宣言的ディスクパーティショニング。インストール時のみフォーマットを実行し、
+    # 通常のリビルドでは「既にマウント済み」ならスキップされる (hosts/nixos/disko.nix 参照)。
+    disko.url = "github:nix-community/disko/v1.13.0";
+    disko.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
-    { nixpkgs, home-manager, pi, nixvim, ... }:
+    { nixpkgs, home-manager, pi, nixvim, disko, ... }:
     {
       nixosConfigurations.hinotori = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         modules = [
           ./hosts/nixos/configuration.nix
+          disko.nixosModules.disko
           home-manager.nixosModules.home-manager
           {
             nixpkgs.overlays = [ pi.overlays.default ];

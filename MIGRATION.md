@@ -480,3 +480,80 @@ rm -rf ~/.local/share/nvim/site/pack/*   # vim.pack が置いた pack 群 (存�
 2. または flake の `nixvim` input / imports を戻し、`home/files/nvim` と
    `home/programs/neovim.nix` を git 履歴から復活、packages.nix の gcc を復元
 3. `sudo nixos-rebuild switch --flake .#hinotori`
+
+---
+
+# ext4 → disko (btrfs サブボリューム) 移行 (2026-12-22)
+
+## 目的
+
+インストール時のディスクパーティショニング / フォーマットを宣言的にする
+(nix-community/**disko**、v1.13.0 を flake にピン留め)。
+再インストールや同一構成のマシン展開を 2 コマンドで完結させる。
+
+## レイアウト (hosts/nixos/disko.nix)
+
+| パーティション / サブボリューム | マウント先 | 備考 |
+| --- | --- | --- |
+| ESP (1GiB, vfat) | `/boot` | systemd-boot (従来構成を維持) |
+| `@` (btrfs) | `/` | compress=zstd |
+| `@home` | `/home` | compress=zstd |
+| `@nix` | `/nix` | compress=zstd, noatime。ロールバックで Nix store を巻き込まない |
+| `@log` | `/var/log` | compress=zstd |
+| `@docker` | `/var/lib/docker` | compress=zstd, noatime。イメージ/コンテナデータを分離 |
+
+- ディスク指定は `/dev/disk/by-id/nvme-WD_BLACK_SN8100_2000GB_26011L800052`(by-id。`/dev/nvmeXnY` の名前入替に強い)
+- fstab 上は disko が付与する GPT パーティションラベル(`by-partlabel/disk-main-*`)参照になる
+- swap なし(現状踏襲)。ハイバーネート非対応のまま
+- `systemd.services.docker.after = [ "var-lib-docker.mount" ]` を追加
+  (nixos-rebuild switch 初回有効化時のマウント前起動防止。ordering-only なのでマウント未導入環境でも害なし)
+
+## ⚠️ 警告
+
+- `--mode destroy,format,mount` は **ディスクを全消去**する(/home、Docker データ含む)。
+  事前に `/home/yuro` のバックアップこと。git に載らない ~/.local 配下も同様。
+- 実行はライブ USB 上を推奨(稼働中のシステムディスク自身を消そうとすると失敗する)。
+- 通常のリビルド(`nixos-rebuild switch`)で再フォーマットは走らない
+  (disko は未フォーマット / 未マウントのときだけ action する)。設定は常時組み込みのまま。
+- **現行 ext4 システムのまま本構成を `nixos-rebuild switch` しないこと**。
+  btrfs サブボリューム前提の fstab が生成され、次回起動時にマウント失敗で
+  emergency mode になる。有効化は下記の手順で再インストールした瞬間から。
+
+## 再インストール手順 (ライブ USB から)
+
+```bash
+# 0. NixOS インストーラ USB でブート (UEFI)、ネットワーク接続
+# 1. リポジトリ取得
+git clone https://github.com/SuperYuro/dotfiles ~/dotfiles && cd ~/dotfiles
+
+# 2. 対象ディスク確認 (by-id が hosts/nixos/disko.nix の指定と一致すること)
+lsblk -d -o NAME,MODEL,SIZE,ID
+
+# 3. パーティション作成 + フォーマット + /mnt へマウント  ← ここで全消去
+sudo nix --experimental-features "nix-command flakes" \
+  run github:nix-community/disko/latest -- --flake .#hinotori --mode destroy,format,mount
+
+# 4. マウント確認 (ESP + /, /home, /nix, /var/log, /var/lib/docker の 6 点)
+mount | grep /mnt
+
+# 5. NixOS インストール (root / yuro のパスワードを聞かれる)
+sudo nixos-install --flake .#hinotori
+
+# 6. 再起動 (USB 抜く)
+sudo reboot
+```
+
+## 検証済み項目 (2026-12-22、実機 eval)
+
+- `nix eval .#nixosConfigurations.hinotori.config.fileSystems` →
+  `/`, `/boot`, `/home`, `/nix`, `/var/lib/docker`, `/var/log` の 6 点(disko 供給)
+- `config.boot.supportedFilesystems` → btrfs / vfat
+- `config.environment.etc.fstab.text` → subvol 付き 6 エントリ確認
+- `config.system.build.diskoScript` / `toplevel` のビルド(dry-run)成功
+
+## ロールバック (disko 撤去)
+
+1. `git revert` 対象: 「disko 導入」コミット
+2. 旧 UUID マウントに戻す場合は `hardware-configuration.nix` の fileSystems を
+   git 履歴から復元(UUID は現行実機のものに要読替: `blkid`)
+3. `sudo nixos-rebuild switch --flake .#hinotori`
