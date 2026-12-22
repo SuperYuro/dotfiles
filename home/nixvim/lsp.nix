@@ -55,7 +55,12 @@ in
     # (vue_ls は元々除外されていたので有効化しない)
     servers = {
       clangd.enable = true;
-      rust_analyzer.enable = true;
+      # cargo / rustc は mise 提供版を PATH 経由で使用するため NixVim 側では入れない
+      rust_analyzer = {
+        enable = true;
+        installCargo = false;
+        installRustc = false;
+      };
       lua_ls.enable = true;
       gopls.enable = true;
 

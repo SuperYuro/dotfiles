@@ -10,6 +10,10 @@
   home.homeDirectory = "/home/yuro";
   home.stateVersion = "26.11"; # 変更しないこと
 
+  # HM が管理するファイルが既存ファイルと衝突した場合、activation を失敗させず
+  # 既存ファイルを .bak に退避する (例: ~/.config/nvim/init.lua.bak)
+  home.backupFileExtension = "bak";
+
   imports = [
     ./packages.nix
     ./programs/alacritty.nix
