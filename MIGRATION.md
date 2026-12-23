@@ -501,12 +501,30 @@ rm -rf ~/.local/share/nvim/site/pack/*   # vim.pack が置いた pack 群 (存�
 | `@nix` | `/nix` | compress=zstd, noatime。ロールバックで Nix store を巻き込まない |
 | `@log` | `/var/log` | compress=zstd |
 | `@docker` | `/var/lib/docker` | compress=zstd, noatime。イメージ/コンテナデータを分離 |
+| `@postgres` | `/var/lib/postgresql` | compress=zstd, noatime。PostgreSQL データ (services.postgresql の dataDir と一致) |
+| `@ollama` | `/var/lib/ollama` | compress=zstd, noatime。Ollama モデルデータ (services.ollama の home/modelsDir と一致) |
 
 - ディスク指定は `/dev/disk/by-id/nvme-WD_BLACK_SN8100_2000GB_26011L800052`(by-id。`/dev/nvmeXnY` の名前入替に強い)
 - fstab 上は disko が付与する GPT パーティションラベル(`by-partlabel/disk-main-*`)参照になる
 - swap なし(現状踏襲)。ハイバーネート非対応のまま
 - `systemd.services.docker.after = [ "var-lib-docker.mount" ]` を追加
   (nixos-rebuild switch 初回有効化時のマウント前起動防止。ordering-only なのでマウント未導入環境でも害なし)
+- 同様に `postgresql` → `var-lib-postgresql.mount`、`ollama` → `var-lib-ollama.mount`
+  の after を設定
+
+## 追加サービス (2026-12-23)
+
+| サービス | 設定 | 待ち受け | データ |
+| --- | --- | --- | --- |
+| PostgreSQL 18 | `services.postgresql.enable = true`(宣言的初期化なし。初回起動時に initdb、DB/ロールは `createuser`/`createdb` で追加) | localhost:5432 のみ | `@postgres` |
+| Ollama 0.40 | `services.ollama = { enable = true; package = pkgs.ollama-rocm; }` | 127.0.0.1:11434 のみ | `@ollama` |
+
+- GPU: AMD Radeon RX 9070 XT (gfx1201 / RDNA4)。**ROCm ビルド (`ollama-rocm`) を明示。
+  現行 ROCm は gfx1201 が公式サポート範囲のため `rocmOverrideGfx` 不要**
+- どちらも LAN 公開しない(firewall 変更なし)。クライアント側は `systemctl status ollama` /
+  `ollama list`(システムサービス宛)、`psql` は `sudo -u postgres psql` から
+- データ消去の注意: 再インストールは `/var/lib/postgresql`(DB)と `/var/lib/ollama`(モデル)
+  も対象。DB ダンプと必要モデルの再取得を準備すること
 
 ## ⚠️ 警告
 
@@ -533,7 +551,8 @@ lsblk -d -o NAME,MODEL,SIZE,ID
 sudo nix --experimental-features "nix-command flakes" \
   run github:nix-community/disko/latest -- --flake .#hinotori --mode destroy,format,mount
 
-# 4. マウント確認 (ESP + /, /home, /nix, /var/log, /var/lib/docker の 6 点)
+# 4. マウント確認 (ESP + /, /home, /nix, /var/log,
+#    /var/lib/docker, /var/lib/postgresql, /var/lib/ollama の 8 点)
 mount | grep /mnt
 
 # 5. NixOS インストール (root / yuro のパスワードを聞かれる)
@@ -543,12 +562,14 @@ sudo nixos-install --flake .#hinotori
 sudo reboot
 ```
 
-## 検証済み項目 (2026-12-22、実機 eval)
+## 検証済み項目 (2026-12-23、実機 eval)
 
 - `nix eval .#nixosConfigurations.hinotori.config.fileSystems` →
-  `/`, `/boot`, `/home`, `/nix`, `/var/lib/docker`, `/var/log` の 6 点(disko 供給)
+  `/`, `/boot`, `/home`, `/nix`, `/var/lib/docker`, `/var/lib/postgresql`,
+  `/var/lib/ollama`, `/var/log` の 8 点(disko 供給)
 - `config.boot.supportedFilesystems` → btrfs / vfat
-- `config.environment.etc.fstab.text` → subvol 付き 6 エントリ確認
+- `config.environment.etc.fstab.text` → subvol 付き 8 エントリ確認
+- `services.postgresql.package.version` → 18.7、`services.ollama.package.version` → 0.40.17 (rocm、toplevel に rocsparse 等 ROCm 依存が入ることを dry-run で確認)
 - `config.system.build.diskoScript` / `toplevel` のビルド(dry-run)成功
 
 ## ロールバック (disko 撤去)

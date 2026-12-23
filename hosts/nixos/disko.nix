@@ -7,7 +7,9 @@
 #       @home   -> /home
 #       @nix    -> /nix          (スナップショットで Nix store を巻き戻さない)
 #       @log    -> /var/log      (ログ肥大化をスナップショット対象外に)
-#       @docker -> /var/lib/docker (コンテナ/イメージデータを分離)
+#       @docker   -> /var/lib/docker    (コンテナ/イメージデータを分離)
+#       @postgres -> /var/lib/postgresql (PostgreSQL データ。services.postgresql の dataDir と一致)
+#       @ollama   -> /var/lib/ollama     (Ollama モデルデータ。services.ollama の home/modelsDir と一致)
 #
 # インストール時のフォーマット手順は MIGRATION.md「ext4 → disko 移行」参照。
 # 注意: nixos-rebuild switch では既存パーティションの再フォーマットは行われない
@@ -63,6 +65,14 @@
                   };
                   "@docker" = {
                     mountpoint = "/var/lib/docker";
+                    mountOptions = [ "compress=zstd" "noatime" ];
+                  };
+                  "@postgres" = {
+                    mountpoint = "/var/lib/postgresql";
+                    mountOptions = [ "compress=zstd" "noatime" ];
+                  };
+                  "@ollama" = {
+                    mountpoint = "/var/lib/ollama";
                     mountOptions = [ "compress=zstd" "noatime" ];
                   };
                 };

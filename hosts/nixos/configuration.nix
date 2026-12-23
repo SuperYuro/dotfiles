@@ -130,6 +130,24 @@
   # (after のみ: ordering-only なので、マウントが存在しない環境でもエラーにならない)
   systemd.services.docker.after = [ "var-lib-docker.mount" ];
 
+  # ---- PostgreSQL ----
+  # データディレクトリ /var/lib/postgresql は disko の @postgres サブボリューム。
+  # デフォルト (PG 18 / localhost:5432 / ピア認証中心)。DB・ロールの初期化はなし
+  # (初回起動時に initdb のみ実行。以後は createuser / createdb で追加)。
+  services.postgresql.enable = true;
+  systemd.services.postgresql.after = [ "var-lib-postgresql.mount" ];
+
+  # ---- Ollama ----
+  # モデルデータ /var/lib/ollama は disko の @ollama サブボリューム。
+  # GPU: AMD Radeon RX 9070 XT (gfx1201 / RDNA4) 向けに ROCm ビルドを明示。
+  # 現行 ROCm は gfx1201 が公式サポート範囲のため rocmOverrideGfx は不要。
+  # 待ち受けはデフォルトの 127.0.0.1:11434 (LAN 公開・ファイアウォール許可はしない)。
+  services.ollama = {
+    enable = true;
+    package = pkgs.ollama-rocm;
+  };
+  systemd.services.ollama.after = [ "var-lib-ollama.mount" ];
+
   # zsh をシステム側でも有効化 (PATH への nix ディレクトリ導入のため。
   # ユーザー設定は Home Manager の programs.zsh)
   programs.zsh.enable = true;
