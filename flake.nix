@@ -6,6 +6,10 @@
     # 更新は `nix flake update` で。
     nixpkgs.url = "github:NixOS/nixpkgs/d33083e70a19ddc785e800fe616d5458c4651efb";
 
+    # 一部のパッケージ (llama.cpp / Ollama) だけ最新を追いたい場合に使う。
+    # 全体ではなく overlay で個別のパッケージのみ差し替える (flake outputs 参照)。
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+
     home-manager = {
       url = "github:nix-community/home-manager/e101d9a9c6366e12006d2e540d8491b6396fe568";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -26,7 +30,7 @@
   };
 
   outputs =
-    { nixpkgs, home-manager, pi, nixvim, disko, ... }:
+    { nixpkgs, nixpkgs-unstable, home-manager, pi, nixvim, disko, ... }:
     {
       nixosConfigurations.hinotori = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
@@ -35,7 +39,23 @@
           disko.nixosModules.disko
           home-manager.nixosModules.home-manager
           {
-            nixpkgs.overlays = [ pi.overlays.default ];
+            nixpkgs.overlays = [
+              pi.overlays.default
+              # llama.cpp / Ollama のみ nixpkgs-unstable から取得する。
+              # callPackage 済みの derivation をそのまま継承するため、
+              # これらの依存 (ROCm ライブラリ等) も unstable 側に解決される。
+              # useGlobalPkgs = true なので Home Manager (home/packages.nix の
+              # llama-cpp-rocm) にも同じ pkgs が適用される。
+              (
+                final: prev:
+                {
+                  inherit (nixpkgs-unstable.legacyPackages.${final.system})
+                    llama-cpp-rocm
+                    ollama-rocm
+                    ;
+                }
+              )
+            ];
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.users.yuro = {
