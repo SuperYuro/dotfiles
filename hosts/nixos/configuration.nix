@@ -10,6 +10,9 @@
     # パーティション / ファイルシステム定義 (disko)。
     # インストール時のフォーマット手順は MIGRATION.md 参照。
     ./disko.nix
+    # impermanence: 起動のたびに / をリセットし、宣言した状態のみ /persistent に永続化。
+    # 段階導入中 (wipe は未有効)。手順は MIGRATION.md「impermanence 有効化」参照。
+    ./impermanence.nix
   ];
 
   # btrfs (/ ・/home・/nix・/var/log・/var/lib/docker サブボリューム) をマウント可能に

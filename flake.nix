@@ -27,16 +27,34 @@
     # 通常のリビルドでは「既にマウント済み」ならスキップされる (hosts/nixos/disko.nix 参照)。
     disko.url = "github:nix-community/disko/v1.13.0";
     disko.inputs.nixpkgs.follows = "nixpkgs";
+
+    # 再起動時に / をリセットし、宣言した状態のみ /persistent に永続化する
+    # (hosts/nixos/impermanence.nix 参照)。
+    # 開発用の nixpkgs / home-manager 入力は使わないので follows = "" で外し、
+    # flake.lock を軽くする (公式 README 推奨)。
+    impermanence.url = "github:nix-community/impermanence";
+    impermanence.inputs.nixpkgs.follows = "";
+    impermanence.inputs.home-manager.follows = "";
   };
 
   outputs =
-    { nixpkgs, nixpkgs-unstable, home-manager, pi, nixvim, disko, ... }:
+    {
+      nixpkgs,
+      nixpkgs-unstable,
+      home-manager,
+      pi,
+      nixvim,
+      disko,
+      impermanence,
+      ...
+    }:
     {
       nixosConfigurations.hinotori = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         modules = [
           ./hosts/nixos/configuration.nix
           disko.nixosModules.disko
+          impermanence.nixosModules.impermanence
           home-manager.nixosModules.home-manager
           {
             nixpkgs.overlays = [

@@ -578,3 +578,116 @@ sudo reboot
 2. 旧 UUID マウントに戻す場合は `hardware-configuration.nix` の fileSystems を
    git 履歴から復元(UUID は現行実機のものに要読替: `blkid`)
 3. `sudo nixos-rebuild switch --flake .#hinotori`
+
+# impermanence 有効化 — / を毎ブートでリセット (2026-12-24)
+
+## 目的
+
+起動のたびにルートサブボリューム `@` を作り直し、宣言した状態だけを
+`@persistent` (/persistent) に残す (nix-community/**impermanence**)。
+「触ったもの・試したものが再起動で消える」ことで、システムを宣言的な
+NixOS 設定 + 明示した永続データの状態に常に保つ。
+
+## 設計 (hosts/nixos/impermanence.nix)
+
+| 領域 | サブボリューム | 再起動後の挙動 |
+| --- | --- | --- |
+| `/` | `@` | **リセット**。initrd の `wipe-root` unit が旧 `@` を `old_roots/<timestamp>` へ退避し、新しい空 `@` を作成。/etc 等は stage-2 で toplevel から再生成 |
+| `/home` | `@home` | 無傷 (独立サブボリューム)。HM の dotfiles もそのまま |
+| `/nix` | `@nix` | 無傷 |
+| `/var/log` | `@log` | 無傷 |
+| `/var/lib/docker` | `@docker` | 無傷 |
+| `/var/lib/postgresql` | `@postgres` | 無傷 |
+| `/var/lib/ollama` | `@ollama` | 無傷 |
+| `/persistent` | `@persistent` | **新規追加**。永続状態の置き場 (disko でマウント、neededForBoot) |
+
+- 旧 `@` は同じ btrfs ツリー直下の `old_roots/<timestamp>` に 30 日間保持
+  (クラッシュ/停電時のフォレンジック用)。経過分は次回ブート時に自動削除
+- `/home` は永続維持する方針のため、Home Manager 側の `home.persistence` は不使用
+- flake 入力 `impermanence`(nix-community/impermanence、master 追従。
+  開発用 nixpkgs/HM 入力は `follows = ""` で分離)
+
+### 永続化する状態 (environment.persistence."/persistent")
+
+| パス | 内容 |
+| --- | --- |
+| `/etc/NetworkManager/system-connections` | 接続プロファイル |
+| `/var/lib/NetworkManager` | NM 状態 (DHCP リース等) |
+| `/var/lib/nixos` | uid/gid マigration記録 (必須。無いとサービスユーザーの所有者追跡が壊れる) |
+| `/var/lib/bluetooth` | Bluetooth ペアリング情報 |
+| `/root/.ssh` | root の authorized_keys 等 |
+| `/etc/machine-id` | マシン ID |
+| `/var/lib/systemd/random-seed` | systemd 乱数シード |
+| `/etc/ssh/ssh_host_{rsa,ed25519,mldsa44_ed25519}_key{,.pub}` | OpenSSH ホスト鍵 (26.11 既定の 3 種)。method=auto: 初回は symlink → sshd-keygen.service が /persistent 側に実体を書き、以降は bind マウント |
+
+追加したいものが出てきたら `directories` / `files` に追記 → switch →
+(初回は) 再起動でバインドマウントされる。
+
+## ⚠️ 前提: 現行機はまだ ext4
+
+**2026-12-24 現在、稼働システムは ext4 のまま** (disko/btrfs 再インストールが
+未実施)。impermanence は btrfs サブボリューム前提のため、**現行 ext4 システムで
+の switch は不可** (disko 節の警告と同一理由)。本構成は下記の手順で
+disko 再インストールと同時に有効化する。
+
+## 有効化手順 (ライブ USB、disko 再インストールと同時)
+
+```bash
+# 0. 既存の準備 (disko 節参照): /home バックアップ、PostgreSQL ダンプ、必要モデル一覧
+# 1-3. disko 節の手順どおり (clone → lsblk 確認 → disko destroy,format,mount)
+#      @persistent も disko が自動作成する (hosts/nixos/disko.nix に追加済み)
+
+# 4. (任意だが推奨) 既存バックアップからのシード
+#    ※ 無くても初回起動時に自動生成されるが、SSH 鍵の指紋がリセットされる
+sudo mkdir -p /mnt/persistent/etc/ssh /mnt/persistent/etc/NetworkManager
+#   旧システムのバックアップから鍵と接続設定を引き継ぐ例:
+#   sudo cp -a backup/etc/ssh/ssh_host_* /mnt/persistent/etc/ssh/
+#   sudo cp -a backup/etc/NetworkManager/system-connections /mnt/persistent/etc/NetworkManager/
+
+# 5. nixos-install (disko 節と同一)。以後は下で説明する初回検証へ
+sudo nixos-install --flake .#hinotori
+```
+
+## 第一段階: 初回ブート検証 (wipe はまだ無効)
+
+impermanence.nix の `wipe-root.enable` は現状 `false`(persistence バインドのみ有効)。
+初回ブート後に確認:
+
+- `findmnt /persistent` → btrfs subvol=@persistent
+- `findmnt -t none | grep persistent` → declarative な bind マウントが並ぶ
+  (NetworkManager / nixos / bluetooth / root.ssh)
+- `cat /etc/machine-id` が 32hex、`ls /persistent/etc/ssh/` にホスト鍵実体あり
+- NetworkManager / sshd / docker / postgresql / ollama / ly+labwc 正常
+- `systemctl --failed` ゼロ
+
+## 第二段階: wipe 有効化
+
+1. `hosts/nixos/impermanence.nix` の `wipe-root.enable` を `true` に変更
+2. `sudo nixos-rebuild switch --flake .#hinotori`
+3. 再起動後の確認:
+   - `/` がまっさら (`ls /tmp` は空、/etc は nix 再生成分のみ)
+   - `sudo mkdir /mnt/x && sudo mount -o subvol=/ /dev/disk/by-partlabel/disk-main-root /mnt/x && ls /mnt/x/old_roots` → 退避済み
+   - `/home`・Docker・PostgreSQL・Ollama 健在 / SSH 指紋不変 / `systemctl --failed` ゼロ
+
+## 緊急停止 / リストア
+
+- **リセットだけ止めたい**: ブートメニューで `e` → カーネル行末尾に
+  `impermanence=off` → 旧 `@` のまま起動 (調査用)
+- **旧ルートへ戻す**: 上記で起動するかライブ USB から
+  ```bash
+  sudo mount -o subvol=/ /dev/disk/by-partlabel/disk-main-root /mnt
+  sudo btrfs subvolume delete /mnt/@          # 壊れた新 @ を削除
+  sudo mv /mnt/old_roots/<timestamp> /mnt/@   # 退避済みを復元 (mv = リネーム)
+  ```
+- **wipe 自体のロールバック**: `git revert` (impermanence コミット) →
+  ライブ USB から再インストール。/persistent・old_roots は放置で無害
+
+## 検証済み項目 (2026-12-24、実機 eval / build)
+
+- `config.fileSystems` → 9 点 (`/persistent` 増)。fstab の /persistent 行は
+  `x-initrd.mount,compress=zstd,subvol=@persistent`(initrd でマウント)
+- initrd 内 `wipe-root.service`: `Before=sysroot.mount` /
+  `Requires=dev-disk-by\x2did-nvme-...device` / PATH に btrfs-progs・kmod 確認
+- 26.11 では scripted initrd 削除の影響で `boot.initrd.systemd.enable` の設定は
+  不要 (設定すると assert 失敗)。`boot.initrd.systemd.services` はそのまま使用可
+- toplevel / initialRamdisk(wipe=on) のビルド成功

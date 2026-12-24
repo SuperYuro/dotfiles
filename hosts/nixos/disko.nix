@@ -10,6 +10,15 @@
 #       @docker   -> /var/lib/docker    (コンテナ/イメージデータを分離)
 #       @postgres -> /var/lib/postgresql (PostgreSQL データ。services.postgresql の dataDir と一致)
 #       @ollama   -> /var/lib/ollama     (Ollama モデルデータ。services.ollama の home/modelsDir と一致)
+#       @persistent -> /persistent       (impermanence: / を巻き戻しても残す状態の置き場)
+#
+# impermanence について (@ は毎回ブート時に作り直される -> hosts/nixos/impermanence.nix):
+#   @home / @nix / @log / @docker / @postgres / @ollama / @persistent は独立
+#   サブボリュームなのでリセット対象外。旧 @ は同じ fs ツリー直下の
+#   old_roots/<timestamp> に退避される (実体ディレクトリ。サブボリュームではない)。
+#   注意: disko は既存ディスクに対し新規サブボリュームの実体を作成しない
+#   (未フォーマット/未マウント時のみ action)。現行機での作成手順は
+#   MIGRATION.md「impermanence 有効化」参照。
 #
 # インストール時のフォーマット手順は MIGRATION.md「ext4 → disko 移行」参照。
 # 注意: nixos-rebuild switch では既存パーティションの再フォーマットは行われない
@@ -74,6 +83,12 @@
                   "@ollama" = {
                     mountpoint = "/var/lib/ollama";
                     mountOptions = [ "compress=zstd" "noatime" ];
+                  };
+                  # impermanence の永続ストレージ (hosts/nixos/impermanence.nix)。
+                  # neededForBoot は impermanence 側で設定。
+                  "@persistent" = {
+                    mountpoint = "/persistent";
+                    mountOptions = [ "compress=zstd" ];
                   };
                 };
               };
