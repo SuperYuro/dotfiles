@@ -691,3 +691,63 @@ impermanence.nix の `wipe-root.enable` は現状 `false`(persistence バイン�
 - 26.11 では scripted initrd 削除の影響で `boot.initrd.systemd.enable` の設定は
   不要 (設定すると assert 失敗)。`boot.initrd.systemd.services` はそのまま使用可
 - toplevel / initialRamdisk(wipe=on) のビルド成功
+
+# パスワード永続化 (hashedPasswordFile) (2026-12-26)
+
+## 方針
+
+yuro ユーザーのパスワードを、**リポジトリに平文もハッシュも残さない方式**で永続する。
+wipe-root 下では `/etc/shadow` が毎ブート wipe され設定から再生成されるため、
+「passwd で変更したものを再起動またぎで残す」ことは wipe-root と構造的に両立しない。
+よって方針は **インストール時宣言的にパスワードを確定し、後で passwd は使わない**。
+
+## 仕組み (ソース確認済み: nixpkgs 26.11 / impermanence pin)
+
+- `users.users.yuro.hashedPasswordFile` の型は `nullOr str` → **Nix store にコピーされず**、
+  リポジトリにはパス文字列のみが残る (平文もハッシュも git に載らない)
+- `update-users-groups.pl` は **毎 activation に実行中にこのファイルを読む** (`read_file`;
+  ファイル欠如時は警告 + パスワード `!` ロック) → ファイルが実行時の権威 (source of truth)
+- ファイルは `/persistent/etc/yuro-pass-hash` (`@persistent` 上) に置く → wipe-root をまたいで生存
+- `/etc/shadow` 自体の永続化は不要: wipe-root 下では毎ブート wipe されるが、perl が毎ブート
+  ファイルから再生成するため、パスワードは常に正しい値になる
+- `/persistent` は `neededForBoot` (initrd マウント) → stage-2 の activation スクリプトより
+  常に利用可能で、順序に依存しない
+
+### なぜ impermanence で /etc/shadow を永続化しないか (採用しなかった理由)
+
+- `mount-file.bash` は対象ファイルが実体として在る (非空) と exit 1
+  ("A file already exists at ...!") → wipe-root 無効 (現状) では**毎ブート failed unit**
+- wipe-root 下では `update-users-groups.pl` が毎 activation に全ファイルをアトミック書換
+  (temp+rename) するため、bind マウント/symlink を新規実体ファイルへ置き換えてしまい、
+  `/persistent/etc/shadow` は生成されない (**静かに無効**)。
+  (nixpkgs の userborn モジュール自身のコメントが裏付け:
+  "Re-mount after userborn's atomic rename replaces the inode")
+- 結論: shadow 永続化は wipe-root 下で「passwd 変更の永続化」を果たせない。
+  パスワードは宣言的であるべき、という impermanence の契約に归着する。
+
+## 初回のみセットアップ (bootstrap)
+
+⚠️ **ファイル欠如時はパスワードが `!` ロックされログイン不可。** wipe-root 下ではファイル作成で
+自己回復するが、wipe-root 無効下では `mutableUsers = true` によりロックエントリが保持され
+続行 → 救済が必要 (カーネル行 `init=/bin/sh` またはライブ USB)。ついては `initialPassword` で bootstrap:
+
+1. 新 config を適用 → 初回ブート → yuro として `initialPassword` ("change-me") でログイン
+2. ハッシュ生成: `mkpasswd -m sha-512` (または `openssl passwd -6`。どちらも `$6$...` 形式)
+3. ファイル配置 (0600 root:root):
+   ```bash
+   sudo sh -c 'umask 077; printf "%s\n" "$HASH" > /persistent/etc/yuro-pass-hash'
+   ```
+   (またはインストール時にライブ USB から直接作成: disko マウント後の `@persistent` に
+   書き込む。その場合 `initialPassword` は最初から不要)
+4. 再起動して確認 → **configuration.nix から `initialPassword` 行を削除**して rebuild
+
+## 注意点
+
+- wipe-root 無効下では既存 `/etc/shadow` エントリが全パスワードオプションより優先される
+  (mutableUsers=true の保持挙動) → ファイルの真の権威は wipe-root 有効化時。それまでは
+  initialPassword エントリが有効 (動作には影響なし)
+- ハッシュファイルを削除した場合: wipe-root 下ではファイル復帰までログイン不可、
+  wipe-root 無効下では恒久ロックアウト → 救済が必要
+- `users.mutableUsers` は既定 `true` のまま (変更なし)
+- ハッシュファイルは impermanence の永続化エントリではない — `@persistent` サブボリューム上の
+  素のファイル (perl が stage-2 で `/persistent/...` パスを直接読む。bind 宣言不要)
