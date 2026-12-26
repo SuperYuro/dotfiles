@@ -203,9 +203,8 @@
     #   mkpasswd -m sha-512  (または openssl passwd -6。どちらも $6$... 形式)
     #   → /persistent/etc/yuro-pass-hash に 0600 root:root で保存
     # ファイル欠如時はパスワードが "!" (ロック) になりログイン不可になるため、
-    # 下面的な initialPassword を bootstrap 用に残してある (ファイル作成後に削除可)。
+    # bootstrap 用の initialPassword はハッシュファイル配置済みにつき削除済み。
     hashedPasswordFile = "/persistent/etc/yuro-pass-hash";
-    initialPassword = "change-me"; # bootstrap 用フォールバック。hash ファイル作成後に削除すること
     shell = pkgs.zsh; # ログインシェル (設定は Home Manager の programs.zsh)
     extraGroups = [
       "networkmanager"
