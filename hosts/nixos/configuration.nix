@@ -133,6 +133,44 @@
   # (after のみ: ordering-only なので、マウントが存在しない環境でもエラーにならない)
   systemd.services.docker.after = [ "var-lib-docker.mount" ];
 
+  # ---- libvirt / KVM (仮想マシン) ----
+  # virsh / qemu / OVMF (UEFI ファームウェア) はこのモジュールが systemPackages に入れる。
+  # デフォルト NAT ネットワークは下の libvirt-default-network で定義する。
+  # libvirtd はソケットアクティベーション (virsh / virt-manager 初回接続で起動)。
+  # libvirtd グループメンバーへの管理権限 (polkit: org.libvirt.unix.manage) もモジュール設定。
+  virtualisation.libvirtd = {
+    enable = true;
+    # UEFI/TPM 必須ゲスト (Windows 11 等) 用のエミュレーション TPM。
+    # vTPM の状態は /var/lib/libvirt/swtpm 配下 (impermanence 側の永続化対象に含む)。
+    qemu.swtpm.enable = true;
+  };
+
+  # virt-manager GUI (qemu:///system 自動接続の設定も dconf に入る)。
+  # SPICE/VNC 表示ウィンドウは XWayland 経由で labwc 上で動作 (programs.xwayland 有効済み)。
+  programs.virt-manager.enable = true;
+
+  # デフォルト NAT ネットワーク (virbr0 / 192.168.122.0/24)。
+  # libvirtd の preStart が default.xml を /var/lib/libvirt/qemu/networks/ に
+  # コピーするだけで、新規環境では「未定義・未起動」なので idempotent な
+  # oneshot で定義 + 起動 + autostart を行う。定義自体は
+  # /var/lib/libvirt/network/ に永続化され (impermanence 対象)、
+  # 以降は libvirtd 起動時に autostart フラグで自動起動する。
+  systemd.services.libvirt-default-network = {
+    description = "Define and autostart the libvirt default NAT network";
+    after = [ "libvirtd.service" ];
+    requires = [ "libvirtd.service" ];
+    wantedBy = [ "multi-user.target" ];
+    path = [ pkgs.libvirt ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      virsh net-info default >/dev/null 2>&1 \
+        || virsh net-define /var/lib/libvirt/qemu/networks/default.xml
+      # 既に active な場合の net-start はエラーになるため許容
+      virsh net-start default || true
+      virsh net-autostart default
+    '';
+  };
+
   # ---- PostgreSQL ----
   # データディレクトリ /var/lib/postgresql は disko の @postgres サブボリューム。
   # デフォルト (PG 18 / localhost:5432 / ピア認証中心)。DB・ロールの初期化はなし
@@ -210,6 +248,9 @@
       "networkmanager"
       "wheel"
       "docker"
+      # qemu:///system を root 無しで管理 (polkit 規則は libvirtd モジュールが入れる)。
+      # 反映には再ログインが必要。
+      "libvirtd"
     ];
   };
 

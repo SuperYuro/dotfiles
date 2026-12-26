@@ -102,6 +102,7 @@ in
         /btrfs_tmp/@/nix /btrfs_tmp/@/persistent /btrfs_tmp/@/proc \
         /btrfs_tmp/@/run /btrfs_tmp/@/tmp /btrfs_tmp/@/var/log /btrfs_tmp/@/var/tmp \
         /btrfs_tmp/@/var/lib/docker /btrfs_tmp/@/var/lib/postgresql /btrfs_tmp/@/var/lib/ollama \
+        /btrfs_tmp/@/var/lib/libvirt \
         /btrfs_tmp/@/root \
         /btrfs_tmp/@/etc/NetworkManager/system-connections \
         /btrfs_tmp/@/var/lib/NetworkManager /btrfs_tmp/@/var/lib/nixos /btrfs_tmp/@/var/lib/bluetooth
@@ -129,6 +130,12 @@ in
       # uid/gid のマイグレーション記録 (公式推奨)。失うとサービスユーザーの
       # 所有者追跡が壊れる
       "/var/lib/nixos"
+      # libvirt (VM ディスクイメージ /var/lib/libvirt/images と
+      # swtpm の vTPM 状態 /var/lib/libvirt/swtpm)。
+      # 注意: bind マウントは宣言時点で /var/lib/libvirt の既存中身を覆い隠す
+      # (impermanence はコピーしない)。VM を作る前にこの宣言を入れること。
+      # 既に中身がある場合は先に /persistent/var/lib/libvirt へ退避する。
+      "/var/lib/libvirt"
       # Bluetooth ペアリング情報 (実走行ユーザーは bluetooth)
       {
         directory = "/var/lib/bluetooth";
