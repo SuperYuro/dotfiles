@@ -148,8 +148,21 @@
   services.ollama = {
     enable = true;
     package = pkgs.ollama-rocm;
+    user = "ollama"; # 静的ユーザーを自動作成 (DynamicUser 無効化とセット)
   };
+  # /var/lib/ollama は disko のマウントポイント。DynamicUser=true のままだと
+  # systemd が public な /var/lib/ollama を /var/lib/private/ollama に
+  # リネームしようとして EBUSY (status 238/STATE_DIRECTORY) で失敗するため、
+  # 静的ユーザーで StateDirectory=ollama をそのまま /var/lib/ollama に使う。
+  systemd.services.ollama.serviceConfig.DynamicUser = pkgs.lib.mkForce false;
   systemd.services.ollama.after = [ "var-lib-ollama.mount" ];
+  # ReadWritePaths の /var/lib/ollama/models が存在しないと 226/NAMESPACE で失敗し、
+  # root:root 755 のサブボリューム直下では ollama が書き込めないため、
+  # tmpfiles でディレクトリと同所有者を宣言的に用意する。
+  systemd.tmpfiles.rules = [
+    "d /var/lib/ollama 0700 ollama ollama -"
+    "d /var/lib/ollama/models 0700 ollama ollama -"
+  ];
 
   # zsh をシステム側でも有効化 (PATH への nix ディレクトリ導入のため。
   # ユーザー設定は Home Manager の programs.zsh)
