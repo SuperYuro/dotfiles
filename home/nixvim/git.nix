@@ -9,8 +9,10 @@
     git-conflict.enable = true;
   };
 
+  # mode 未指定だと生成コードが vim.keymap.set("", ...) となるため明示する
   keymaps = [
     {
+      mode = "n";
       key = "<leader>ng";
       action = "<cmd>Neogit kind=tab<cr>";
       options.desc = "Launch neogit";

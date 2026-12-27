@@ -28,8 +28,11 @@ in
     };
   };
 
+  # mode 未指定だと生成コードが vim.keymap.set("", ...) となり
+  # Normal マッピングとして登録されないため明示する
   keymaps = [
     {
+      mode = "n";
       key = "<F6>";
       action.__raw = ''
         function()
@@ -39,6 +42,7 @@ in
       options.desc = "Run test for current file";
     }
     {
+      mode = "n";
       key = "<S-F6>";
       action.__raw = ''
         function()

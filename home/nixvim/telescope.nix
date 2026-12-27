@@ -61,37 +61,41 @@ in
       undo.enable = true;
     };
 
+    # action は Telescope のサブコマンド名のみ記述する。
+    # nixvim 側で <cmd>Telescope <action><cr> にラップされるため、フルコマンド
+    # 文字列を渡すと <cmd>Telescope <cmd>Telescope find_files<cr><cr> と
+    # 二重ラップされて壊れる。
     keymaps = {
       ";f" = {
-        action = "<cmd>Telescope find_files<cr>";
+        action = "find_files";
         options.desc = "Telescope find files";
       };
       ";g" = {
-        action = "<cmd>Telescope live_grep<cr>";
+        action = "live_grep";
         options.desc = "Telescope live grep";
       };
       ";b" = {
-        action = "<cmd>Telescope buffers<cr>";
+        action = "buffers";
         options.desc = "Telescope buffers";
       };
       ";c" = {
-        action = "<cmd>Telescope command_history<cr>";
+        action = "command_history";
         options.desc = "Telescope command history";
       };
       ";;" = {
-        action = "<cmd>Telescope file_browser path=%:p:h select_buffer=true<cr>";
+        action = "file_browser path=%:p:h select_buffer=true";
         options.desc = "Telescope file browser";
       };
       ";u" = {
-        action = "<cmd>Telescope undo<cr>";
+        action = "undo";
         options.desc = "Telescope history";
       };
       ";e" = {
-        action = "<cmd>Telescope emoji<cr>";
+        action = "emoji";
         options.desc = "Telescope emoji";
       };
       "<leader>ar" = {
-        action = "<cmd>Telescope aerial<cr>";
+        action = "aerial";
         options.desc = "Telescope aerial";
       };
     };

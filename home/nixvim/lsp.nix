@@ -112,6 +112,7 @@ in
       # 文字列アクションで表現できないもの (raw 関数 / telescope 連携)
       extra = [
         {
+          mode = "n";
           key = "<C-j>";
           action.__raw = ''
             function()
@@ -121,6 +122,7 @@ in
           options.desc = "Goto next diagnostics";
         }
         {
+          mode = "n";
           key = "<leader>lf";
           action.__raw = "require('telescope.builtin').lsp_references";
           options.desc = "References";
