@@ -209,8 +209,11 @@
   programs.zsh.enable = true;
 
   # 日本語入力 (fcitx5 + Mozc)。labwc も input-method-v2 をネイティブサポート
-  # しているため、セッション内で fcitx5 が起動していれば動作する
-  # (autostart は labwc 本体 + runXdgAutostartIfNone が処理する)。
+  # しているため、セッション内で fcitx5 が起動していれば動作する。
+  # なお i18n.inputMethod が同梱する XDG autostart (org.fcitx.Fcitx5.desktop) は
+  # ly + labwc (Wayland) セッションでは起動されないため
+  # (labwc は desktop ファイルを読まず、runXdgAutostartIfNone は X11 セッションのみ)、
+  # fcitx5 本体の起動は Home Manager の systemd user service が担う。
   # IM 環境変数 (XMODIFIERS / GTK_IM_MODULE / QT_IM_MODULE) はこのモジュールが設定する。
   # ユーザー側の profile / mozc.conf / 学習辞書は Home Manager (home/programs/fcitx5.nix)。
   i18n.inputMethod = {

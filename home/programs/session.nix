@@ -110,7 +110,8 @@
   # nm-applet / blueman の各パッケージは自前の *.desktop を同梱しており、
   # home.packages に入れるとユーザープロファイル (/etc/profiles/.../etc/xdg/
   # autostart) 経由でセッションの xdg-desktop-autostart に拾われてしまう。
-  # (labwc 自体も XDG autostart を読み、NixOS も runXdgAutostartIfNone を有効化)。
+  # (ly + labwc では xdg-desktop-autostart.target が起動されないので実際には
+  # 拾われないが、DE/X11 セッションに戻った場合に備えて殺しておく)。
   # 特に nm-applet は autostart 版 (素モード, SNI 登録なしでトレイに出ない)
   # が GtkApplication のユニーク名を握るため、下の --indicator サービスが
   # 「セカンダリインスタンス」として毎回 exit 0 する。
