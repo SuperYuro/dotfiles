@@ -13,6 +13,8 @@
     # impermanence: 起動のたびに / をリセットし、宣言した状態のみ /persistent に永続化。
     # 段階導入中 (wipe は未有効)。手順は MIGRATION.md「impermanence 有効化」参照。
     ./impermanence.nix
+    # SearXNG (メタ検索エンジン、localhost:8080 のみ) + キャッシュ用ローカル Redis。
+    ./searx.nix
   ];
 
   # btrfs (/ ・/home・/nix・/var/log・/var/lib/docker サブボリューム) をマウント可能に

@@ -6,6 +6,11 @@
 # ここでのサービスはすべてその target に紐付く。
 { pkgs, ... }:
 {
+  # ---- 環境変数 ----
+  # pi の web_search (pi-skills 拡張 searxng-search) が参照するエンドポイント。
+  # システム側 hosts/nixos/searx.nix の待ち受け (127.0.0.1:8080) と一致させる。
+  home.sessionVariables.SEARXNG_URL = "http://127.0.0.1:8080";
+
   # ---- swaylock ----
   # PAM 認証にはシステム側の security.pam.services.swaylock が必要
   # (hosts/nixos/configuration.nix で設定済み)。

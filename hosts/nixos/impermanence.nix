@@ -102,7 +102,7 @@ in
         /btrfs_tmp/@/nix /btrfs_tmp/@/persistent /btrfs_tmp/@/proc \
         /btrfs_tmp/@/run /btrfs_tmp/@/tmp /btrfs_tmp/@/var/log /btrfs_tmp/@/var/tmp \
         /btrfs_tmp/@/var/lib/docker /btrfs_tmp/@/var/lib/postgresql /btrfs_tmp/@/var/lib/ollama \
-        /btrfs_tmp/@/var/lib/libvirt \
+        /btrfs_tmp/@/var/lib/libvirt /btrfs_tmp/@/var/lib/redis-searx \
         /btrfs_tmp/@/root \
         /btrfs_tmp/@/etc/NetworkManager/system-connections \
         /btrfs_tmp/@/var/lib/NetworkManager /btrfs_tmp/@/var/lib/nixos /btrfs_tmp/@/var/lib/bluetooth
@@ -136,6 +136,15 @@ in
       # (impermanence はコピーしない)。VM を作る前にこの宣言を入れること。
       # 既に中身がある場合は先に /persistent/var/lib/libvirt へ退避する。
       "/var/lib/libvirt"
+      # SearXNG 用 Redis インスタンスの RDB (dump.rdb)。ユーザーは静的な searx
+      # (redis.servers.searx の StateDirectory=/var/lib/redis-searx)。
+      # searx 本体のキャッシュ /var/cache/searx は失っても再構築されるため非永続。
+      {
+        directory = "/var/lib/redis-searx";
+        user = "searx";
+        group = "searx";
+        mode = "0700";
+      }
       # Bluetooth ペアリング情報 (実走行ユーザーは bluetooth)
       {
         directory = "/var/lib/bluetooth";
