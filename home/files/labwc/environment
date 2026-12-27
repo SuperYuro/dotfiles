@@ -6,7 +6,7 @@
 XKB_DEFAULT_LAYOUT=us
 XKB_DEFAULT_VARIANT=
 XKB_DEFAULT_MODEL=pc105
-XKB_DEFAULT_OPTIONS=
+XKB_DEFAULT_OPTIONS=ctrl:swapcaps
 
 # カーソル (NixOS がセットする Adwaita を明示。サイズは niri 時代と同等 24)
 XCURSOR_THEME=Adwaita

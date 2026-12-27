@@ -116,7 +116,13 @@
   services.xserver.xkb = {
     layout = "us";
     variant = "";
+    # CapsLock と Ctrl を入れ替え (Wayland 側は home/files/labwc/environment の
+    # XKB_DEFAULT_OPTIONS で別途指定)
+    options = "ctrl:swapcaps";
   };
+
+  # TTY / ly ログイン画面などのコンソールにも xkb 設定 (上記の入れ替え) を適用
+  console.useXkbConfig = true;
 
   # Docker
   virtualisation.docker = {
