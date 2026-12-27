@@ -3,6 +3,18 @@
 # 注意: この HM リビジョンではモジュール名が services.mako (programs ではない)。
 # settings にグローバル設定とセクション (attrs) を混在できる。
 { pkgs, ... }:
+let
+  # labwc の Wayland ソケット出現待ち (fcitx5.nix と同じ理由・内容)。
+  waitForWaylandSocket = pkgs.writeShellScript "wait-wayland-socket" ''
+    runtime="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+    display="''${WAYLAND_DISPLAY:-wayland-0}"
+    for _ in $(seq 1 200); do
+      [ -S "$runtime/$display" ] && exit 0
+      sleep 0.1
+    done
+    exit 0
+  '';
+in
 {
   services.mako = {
     enable = true;
@@ -45,6 +57,10 @@
       After = [ "graphical-session.target" ];
     };
     Service = {
+      # fcitx5 と同じ起動競合: graphical-session.target 到達時点では labwc の
+      # Wayland ソケットがまだ無く、mako は exit 1 する。即リトライ →
+      # start-limit-hit で起動失敗になったため、ソケット出現を待ってから起動する。
+      ExecStartPre = "${waitForWaylandSocket}";
       ExecStart = "${pkgs.mako}/bin/mako";
       Restart = "on-failure";
     };

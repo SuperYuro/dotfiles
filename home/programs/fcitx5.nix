@@ -26,6 +26,21 @@ let
   fcitx5-pkg = pkgs.qt6Packages.fcitx5-with-addons.override {
     addons = [ pkgs.fcitx5-mozc ];
   };
+
+  # labwc の Wayland ソケット出現待ち (最大 20 秒)。
+  # labwc は graphical-session.target を Wayland ソケット生成前に到達させる
+  # ため、target 起動のサービスはソケットを待たずに走り得る。
+  # インライン bash だと systemd が Exec 行の $(…) や ${VAR:-…} を
+  # 先に展開してしまうので、スクリプト化している。
+  waitForWaylandSocket = pkgs.writeShellScript "wait-wayland-socket" ''
+    runtime="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+    display="''${WAYLAND_DISPLAY:-wayland-0}"
+    for _ in $(seq 1 200); do
+      [ -S "$runtime/$display" ] && exit 0
+      sleep 0.1
+    done
+    exit 0
+  '';
 in
 {
   xdg.configFile = {
@@ -44,6 +59,16 @@ in
       After = [ "graphical-session.target" ];
     };
     Service = {
+      # foot で日本語入力できなかった原因:
+      # labwc は graphical-session.target を自分の初期化途中 (Wayland ソケット
+      # wayland-0 を作る前) で到達させるため、このサービスが即起動しても
+      # wayland アドオンが "Failed to open wayland connection" で諦める。
+      # fcitx5 本体は exit せずに動き続けるので Restart=on-failure も効かず、
+      # waylandim (input-method-v2 の IM) が_compositor に登録されないままになる。
+      # GTK/Qt アプリは GTK_IM_MODULE/QT_IM_MODULE → D-Bus frontend で繋がるため
+      # 症状が出ず、text-input-v3 を使う foot だけ日本語入力不可に見えていた。
+      # → ExecStartPre で Wayland ソケットの出現を待つ (最大 20 秒)。
+      ExecStartPre = "${waitForWaylandSocket}";
       ExecStart = "${fcitx5-pkg}/bin/fcitx5";
       Restart = "on-failure";
     };
