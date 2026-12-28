@@ -1,4 +1,9 @@
-# mako — 通知デーモン (catppuccin-latte)
+# mako — 通知デーモン (catppuccin-frappe)。
+#
+# 背景 / 文字 / 境界の色は catppuccin.mako モジュールの settings.include 委譲
+# (theme.nix 参照)。mako 1.11 では旧 `background` が廃止され `background-color`
+# に改名されており ([config:N] Failed to parse option で起動失敗する) が、
+# flake 側のテーマは現行鍵で生成される。残す urgency 上書きも frappe 値。
 #
 # 注意: この HM リビジョンではモジュール名が services.mako (programs ではない)。
 # settings にグローバル設定とセクション (attrs) を混在できる。
@@ -24,12 +29,6 @@ in
     package = pkgs.mako;
     settings = {
       font = "PlemolJP Console NF 11";
-      # mako 1.11 では旧 `background` は廃止され `background-color` に改名
-      # (名前を誤ると "[config:N] Failed to parse option" で起動に失敗する)。
-      # #rrggbbaa 形式 (末尾 f2 = 95% 不透明) はそのまま使える。
-      background-color = "#eff1f5f2";
-      text-color = "#4c4f69";
-      border-color = "#8839ef";
       border-size = 2;
       border-radius = 8;
       padding = "8,12";
@@ -37,12 +36,14 @@ in
       default-timeout = 6000;
       max-icon-size = 48;
 
+      # urgency ごとの境界色 (frappe red / overlay0。公式テーマと同じ値だが
+      # timeout 指定とあえて明示するため残す)
       "urgency=critical" = {
-        border-color = "#d20f39";
+        border-color = "#e78284";
         default-timeout = 0;
       };
       "urgency=low" = {
-        border-color = "#9ca0b0";
+        border-color = "#737994";
       };
     };
   };

@@ -60,7 +60,12 @@
     ignores = [ ".direnv" ];
   };
 
-  # git diff ビューア (Catppuccin Latte) — 旧 config の [delta] セクション
+  # git diff ビューア — 配色は catppuccin.delta モジュールに委譲 (theme.nix 参照)。
+  # モジュールが features = "catppuccin-frappe" + [delta "catppuccin-frappe"]
+  # の git include を設定し、syntax-theme / 各種 style / minus-plus のブレンド色
+  # (frappe base と red/green を 20%/35% でブレンド) まで公式値が入る。
+  # 旧 latte 版で手書きしていた同内容の style 群は削除し、挙動系のみ残す
+  # (frappe feature は dark = true なので旧 light = true も廃止)。
   programs.delta = {
     enable = true;
     enableGitIntegration = true;
@@ -69,38 +74,6 @@
       navigate = true;
       side-by-side = true;
       line-numbers = true;
-      light = true;
-
-      # bat のテーマ名と一致させる
-      syntax-theme = "Catppuccin Latte";
-
-      blame-palette = "#eff1f5 #e6e9ef #dce0e8 #ccd0da #bcc0cc";
-      commit-decoration-style = "#9ca0b0 bold box ul";
-      file-decoration-style = "#9ca0b0";
-      file-style = "#4c4f69";
-      hunk-header-decoration-style = "#9ca0b0 box ul";
-      hunk-header-file-style = "bold";
-      hunk-header-line-number-style = ''bold "#6c6f85"'';
-      hunk-header-style = "file line-number syntax";
-
-      line-numbers-left-style = "#9ca0b0";
-      line-numbers-minus-style = ''bold "#d20f39"'';
-      line-numbers-plus-style = ''bold "#40a02b"'';
-      line-numbers-right-style = "#9ca0b0";
-      line-numbers-zero-style = "#9ca0b0";
-
-      # 35% red 65% base
-      minus-emph-style = ''bold syntax "#e5a2b3"'';
-      # 20% red 80% base
-      minus-style = ''syntax "#e9c4cf"'';
-      # 35% green 65% base
-      plus-emph-style = ''bold syntax "#b2d5ae"'';
-      # 20% green 80% base
-      plus-style = ''syntax "#cce1cd"'';
-
-      map-styles = ''
-        bold purple => syntax "#cbb1f2", bold blue => syntax "#a6c1f5", bold cyan => syntax "#9dd7ef", bold yellow => syntax "#eacfa9"
-      '';
     };
   };
 }

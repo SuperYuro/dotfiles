@@ -1,10 +1,10 @@
-# btop — Catppuccin Latte (テーマファイル + 旧 btop.conf の設定)
+# btop — 旧 btop.conf の設定 (配色 catppuccin-frappe は catppuccin.btop モジュールが
+# テーマファイルを配置し color_theme も設定する。theme.nix 参照)
 {
   programs.btop = {
     enable = true;
 
     settings = {
-      color_theme = "catppuccin_latte.theme";
       theme_background = true;
       truecolor = true;
 
@@ -60,6 +60,4 @@
     };
   };
 
-  # Catppuccin Latte テーマ (btop は設定ディレクトリ内の themes/ を参照する)
-  xdg.configFile."btop/themes/catppuccin_latte.theme".source = ../files/btop/themes/catppuccin_latte.theme;
 }

@@ -54,10 +54,11 @@
 
   <!-- ===== テーマ (themerc は xdg.dataFile で ~/.local/share/themes へ) ===== -->
   <theme>
-    <name>Catppuccin-Latte</name>
-    <!-- トラックしないアイコンテーマ名のフォールバック。Adwaita は
-         /run/current-system/sw/share/icons に常駐 -->
-    <icon>Adwaita</icon>
+    <name>Catppuccin-Frappe</name>
+    <!-- ウィンドウアイコンのテーマ (catppuccin.gtk.icon が Papirus-Dark
+         (frappe/mauve 折り紙入り) を gtk.iconTheme に入れる。theme.nix 参照。
+         見つからない場合は labwc 側で Adwaita にフォールバック) -->
+    <icon>Papirus-Dark</icon>
     <titlebar>
       <layout>icon:iconify,max,close</layout>
       <showTitle>yes</showTitle>

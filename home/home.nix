@@ -34,6 +34,7 @@
     ./programs/nixvim.nix
     ./programs/session.nix
     ./programs/starship.nix
+    ./programs/theme.nix
     ./programs/tmux.nix
     ./programs/waybar.nix
     ./programs/yt-dlp.nix

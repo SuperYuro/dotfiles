@@ -1,4 +1,6 @@
-# fuzzel — アプリランチャー / dmenu 互換ピッカー (catppuccin-latte)
+# fuzzel — アプリランチャー / dmenu 互換ピッカー (catppuccin-frappe)。
+#
+# 配色は catppuccin.fuzzel モジュールの include 委譲 (theme.nix 参照)。
 #
 # labwc: W-d で起動。cliphist ピッカー (scripts/clipboard-picker) からも使う。
 { ... }:
@@ -14,14 +16,6 @@
       };
       font = {
         name = "PlemolJP Console NF:size=12";
-      };
-      colors = {
-        background = "eff1f5f5";
-        text = "4c4f69ff";
-        match = "8839efff";
-        selection = "bcc0ccff";
-        "selection-text" = "4c4f69ff";
-        border = "8839efff";
       };
       border = {
         radius = 8;

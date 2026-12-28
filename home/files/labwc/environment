@@ -8,6 +8,7 @@ XKB_DEFAULT_VARIANT=
 XKB_DEFAULT_MODEL=pc105
 XKB_DEFAULT_OPTIONS=ctrl:swapcaps
 
-# カーソル (NixOS がセットする Adwaita を明示。サイズは niri 時代と同等 24)
-XCURSOR_THEME=Adwaita
+# カーソル (catppuccin.cursors が home.pointerCursor に入れる
+# catppuccin-frappe-mauve-cursors と一致させる。theme.nix 参照。サイズは niri 時代と同等 24)
+XCURSOR_THEME=catppuccin-frappe-mauve-cursors
 XCURSOR_SIZE=24

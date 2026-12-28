@@ -1,7 +1,7 @@
 # foot — 旧 dotfiles-old/config/config/foot/foot.ini を Home Manager へ変換。
 #
-# 旧設定の include=/usr/share/foot/themes/catppuccin-latte は配布パッケージ毎の
-# パスのため、Catppuccin 公式テーマ (files/foot/themes) を直接指し替えた。
+# 配色 (include) は catppuccin.foot モジュールが設定する (theme.nix 参照)。旧設定の include=/usr/share/foot/themes/catppuccin-latte は
+# 配布パッケージ毎のパスのため廃止し、flake 公式テーマへ委譲した。
 {
   programs.foot = {
     enable = true;
@@ -9,7 +9,6 @@
     settings = {
       main = {
         term = "xterm-256color";
-        include = builtins.toString ../files/foot/themes/catppuccin-latte.ini;
 
         font = "PlemolJP Console NF:style=Text:size=12";
         line-height = "13.75";
@@ -24,10 +23,6 @@
       '';
 
       url.launch = ''xdg-open ''${url}'';
-
-      # 半透明 (テーマの配色と合成)
-      colors.alpha = "0.8";
-      colors.alpha-mode = "matching";
     };
   };
 }

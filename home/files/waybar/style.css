@@ -1,4 +1,7 @@
-/* waybar — catppuccin-latte (foot / starship / btop と統一) */
+/* waybar — catppuccin-frappe (foot / starship / btop と統一)
+   配色のみ Frappe へ置換。レイアウト (パディング / 角丸 / margin) は latte 版から不変。
+   base #303446 / text #c6d0f5 / overlay0 #737994 / subtext0 #a5adce /
+   mauve #ca9ee6 / red #e78284 */
 
 * {
   font-family: "PlemolJP Console NF", sans-serif;
@@ -6,9 +9,9 @@
 }
 
 window#waybar {
-  background: #eff1f5;
-  color: #4c4f69;
-  border-bottom: 1px solid #9ca0b0;
+  background: #303446;
+  color: #c6d0f5;
+  border-bottom: 1px solid #737994;
 }
 
 .modules-left {
@@ -17,7 +20,7 @@ window#waybar {
 
 #workspaces button {
   padding: 0 10px;
-  color: #6c6f85;
+  color: #a5adce;
   background: transparent;
   border-radius: 6px;
   margin: 4px 2px;
@@ -25,19 +28,19 @@ window#waybar {
 
 #workspaces button.focused,
 #workspaces button.active {
-  color: #eff1f5;
-  background: #8839ef;
+  color: #303446;
+  background: #ca9ee6;
 }
 
 #workspaces button.urgent {
-  background: #d20f39;
-  color: #eff1f5;
+  background: #e78284;
+  color: #303446;
 }
 
 /* labwc: wlr/taskbar タスクボタン (wlr/workspaces と同じ面) */
 #taskbar button {
   padding: 0 8px;
-  color: #6c6f85;
+  color: #a5adce;
   background: transparent;
   border-radius: 6px;
   margin: 4px 2px;
@@ -45,13 +48,13 @@ window#waybar {
 
 #taskbar button.active,
 #taskbar button.focused {
-  color: #eff1f5;
-  background: #8839ef;
+  color: #303446;
+  background: #ca9ee6;
 }
 
 #taskbar button.urgent {
-  background: #d20f39;
-  color: #eff1f5;
+  background: #e78284;
+  color: #303446;
 }
 
 #taskbar button.minimized {
@@ -67,14 +70,14 @@ window#waybar {
 }
 
 #clock {
-  color: #8839ef;
+  color: #ca9ee6;
 }
 
 tooltip {
-  background: #eff1f5;
-  border: 1px solid #9ca0b0;
+  background: #303446;
+  border: 1px solid #737994;
 }
 
 tooltip label {
-  color: #4c4f69;
+  color: #c6d0f5;
 }

@@ -66,10 +66,11 @@
 
 ;; フォントと初期サイズは early-init.el で設定している
 
-;; NeovimのCatppuccin Latteに揃える
+;; NeovimのCatppuccin Frappeに揃える (catppuccin/nix は emacs モジュールがないため
+;; MELPA の catppuccin-theme 側で flavor を合わせる。home/programs/theme.nix 参照)
 (use-package catppuccin-theme
   :custom
-  (catppuccin-flavor 'latte)
+  (catppuccin-flavor 'frappe)
   :config
   (load-theme 'catppuccin :no-confirm))
 

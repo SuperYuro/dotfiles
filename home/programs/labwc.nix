@@ -19,6 +19,8 @@
   };
 
   # Openbox 互換テーマ (labwc-theme(5))。rc.xml の <theme><name> と一致させる。
-  xdg.dataFile."themes/Catppuccin-Latte/openbox-3/themerc".source =
-    ../files/labwc/themes/Catppuccin-Latte/openbox-3/themerc;
+  # 配色は Catppuccin Frappe (手書き themerc。catppuccin/nix に labwc モジュールは
+  # ないため frappe パレット色へ直接置き換え。theme.nix 参照)。
+  xdg.dataFile."themes/Catppuccin-Frappe/openbox-3/themerc".source =
+    ../files/labwc/themes/Catppuccin-Frappe/openbox-3/themerc;
 }

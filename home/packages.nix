@@ -51,7 +51,10 @@
     # dconf 設定で qemu:///system に自動接続済み。グループ反映と同様に
     # 新しいログインセッションで反映)
     LIBVIRT_DEFAULT_URI = "qemu:///system";
-    FZF_DEFAULT_OPTS = ''--color=bg+:#CCD0DA,bg:#EFF1F5,spinner:#DC8A78,hl:#D20F39 --color=fg:#4C4F69,header:#D20F39,info:#8839EF,pointer:#DC8A78 --color=marker:#7287FD,fg+:#4C4F69,prompt:#8839EF,hl+:#D20F39 --color=selected-bg:#BCC0CC --color=border:#9CA0B0,label:#4C4F69'';
+    # fzf (生 package 運用 / catppuccin.fzf は programs.fzf 未使用のため不启用。
+    # theme.nix 参照)。色は latte 版と同じ role の Catppuccin Frappe 値:
+    # base/surface0/surface1/text/overlay0/rosewater/red/mauve/lavender
+    FZF_DEFAULT_OPTS = ''--color=bg+:#414559,bg:#303446,spinner:#F2D5CF,hl:#E78284 --color=fg:#C6D0F5,header:#E78284,info:#CA9EE6,pointer:#F2D5CF --color=marker:#BABBF1,fg+:#C6D0F5,prompt:#CA9EE6,hl+:#E78284 --color=selected-bg:#51576D --color=border:#737994,label:#C6D0F5'';
   };
 
   home.sessionPath = [ "$HOME/.local/bin" ];

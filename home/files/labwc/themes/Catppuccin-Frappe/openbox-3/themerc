@@ -1,0 +1,54 @@
+# Catppuccin-Frappe — labwc / openbox-3 themerc
+# (配色は waybar / fuzzel / mako / foot と統一。labwc-theme(5) 参照)
+# 置き場所: ~/.local/share/themes/Catppuccin-Frappe/openbox-3/themerc
+#           (xdg.dataFile で home/files/labwc/themes/... から symlink)
+# 色(role): base #303446 / surface0 #414559 / surface1 #51576d /
+#           text #c6d0f5 / overlay0 #737994 / subtext0 #a5adce /
+#           mauve #ca9ee6 / red #e78284
+
+# --- フレーム / タイトルバー -----------------------------------------------
+border.width: 2
+
+window.active.border.color: #ca9ee6
+window.inactive.border.color: #51576d
+
+window.active.title.bg: Solid
+window.active.title.bg.color: #414559
+window.inactive.title.bg: Solid
+window.inactive.title.bg.color: #303446
+
+window.active.label.text.color: #c6d0f5
+window.inactive.label.text.color: #737994
+window.label.text.justify: Center
+
+window.active.button.unpressed.image.color: #a5adce
+window.inactive.button.unpressed.image.color: #737994
+window.button.hover.bg.color: #ca9ee630
+window.button.hover.bg.corner-radius: 6
+
+# ToggleKeybinds (W-Escape) インジケータ: 赤で明示
+window.active.indicator.toggled-keybind.color: #e78284
+
+# --- 影 (niri の softness 30 / #0007 相当、tiled では gap=8 のため未使用) ---
+window.active.shadow.size: 28
+window.inactive.shadow.size: 16
+window.active.shadow.color: #00000070
+window.inactive.shadow.color: #00000040
+
+# --- メニュー ---------------------------------------------------------------
+menu.border.width: 2
+menu.border.color: #ca9ee6
+menu.items.padding.x: 10
+menu.items.padding.y: 6
+menu.items.bg.color: #303446
+menu.items.text.color: #c6d0f5
+menu.items.active.bg.color: #ca9ee6
+menu.items.active.text.color: #303446
+menu.items.disabled.text.color: #737994
+
+# --- OSD (ワークスペース切替 / ウィンドウスイッチャー) ----------------------
+osd.bg.color: #303446
+osd.border.width: 2
+osd.border.color: #ca9ee6
+osd.label.text.color: #c6d0f5
+osd.window-switcher.style-classic.item.active.border.color: #ca9ee6

@@ -2,7 +2,10 @@
 #
 #   - 補完 (pnpm / mise) は Nix パッケージ提供の vendor completions を使用。
 #     proto はツール一覧から無くなっているため廃止。
-#   - プロンプトは starship + Catppuccin Latte テーマ (旧 config.fish と同じ)。
+#   - プロンプトは starship。fish 自体の配色 (構文色) は catppuccin.fish
+#     モジュールが frappe テーマを配置し shellInit で theme choose するため、
+#     旧 latte テーマファイルと手動 choose は削除済み (theme.nix 参照)。
+#     switch 後、初回の fish 起動時に catppuccin-frappe へ UV が更新される。
 { pkgs, ... }:
 
 {
@@ -92,9 +95,7 @@
       set -x TMUX_SHELL (command -v fish)
 
       # starship 自体は programs.starship.enableFishIntegration が初期化する
-      fish_config theme choose catppuccin-latte
+      # (テーマ choose は catppuccin.fish の shellInit が担う)
     '';
   };
-
-  xdg.configFile."fish/themes/catppuccin-latte.theme".source = ../files/fish/themes/catppuccin-latte.theme;
 }

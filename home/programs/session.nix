@@ -14,24 +14,12 @@
   # ---- swaylock ----
   # PAM 認証にはシステム側の security.pam.services.swaylock が必要
   # (hosts/nixos/configuration.nix で設定済み)。
-  # キーボード入力の見た目は catppuccin-latte、背景は dark のマーカー盤。
+  # 配色は catppuccin.swaylock モジュールが公式 frappe.conf を丸ごと設定する
+  # (theme.nix 参照)。frappe は dark なので背景 dark のマーカー盤の意図とも一致。
+  # 公式設定にない挙動系のみここで上書きする。
   programs.swaylock = {
     enable = true;
     settings = {
-      color = "313244";
-      "bs-hl-color" = "f5c2e7";
-      "caps-lock-bs-hl-color" = "dc8a78";
-      "caps-lock-key-hl-color" = "bcc0cc";
-      "key-hl-color" = "8839EF";
-      "ring-color" = "9ca0b0";
-      "ring-ver-color" = "8839EF";
-      "ring-wrong-color" = "d20f39";
-      "inside-color" = "31324400";
-      "inside-ver-color" = "8839EF";
-      "inside-wrong-color" = "d20f39";
-      "line-color" = "6c6f85";
-      "text-color" = "cdd0de";
-      "separator-color" = "6c6f85";
       "show-failed-attempts" = true;
       "indicator-idle-visible" = true;
     };
@@ -86,7 +74,7 @@
       After = [ "graphical-session.target" ];
     };
     Service = {
-      ExecStart = "${pkgs.swaybg}/bin/swaybg -c '#eff1f5'";
+      ExecStart = "${pkgs.swaybg}/bin/swaybg -c '#303446'"; # Catppuccin Frappe base
       Restart = "on-failure";
     };
     Install.WantedBy = [ "graphical-session.target" ];

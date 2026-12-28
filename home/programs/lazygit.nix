@@ -1,4 +1,6 @@
-# lazygit — 旧 dotfiles-old/config/config/lazygit/config.yml (Catppuccin Latte)
+# lazygit — 旧 dotfiles-old/config/config/lazygit/config.yml。
+# 配色 (theme) は catppuccin.lazygit モジュールが LG_CONFIG_FILE で公式
+# frappe/mauve テーマを読み込むため、旧 latte 自作 theme は削除 (theme.nix 参照)。
 {
   programs.lazygit = {
     enable = true;
@@ -8,47 +10,6 @@
         showIcons = true;
         nerdFontsVersion = "3";
         border = "single";
-      };
-
-      theme = {
-        activeBorderColor = [
-          "#1e66f5"
-          "bold"
-        ];
-        inactiveBorderColor = [
-          "#6c6f85"
-        ];
-        searchingActiveBorderColor = [
-          "#df8e1d"
-        ];
-        optionsTextColor = [
-          "#1e66f5"
-        ];
-        selectedLineBgColor = [
-          "#ccd0da"
-        ];
-        inactiveViewSelectedLineBgColor = [
-          "#9ca0b0"
-        ];
-        cherryPickedCommitFgColor = [
-          "#1e66f5"
-        ];
-        cherryPickedCommitBgColor = [
-          "#bcc0cc"
-        ];
-        markedBaseCommitFgColor = [
-          "#1e66f5"
-        ];
-        markedBaseCommitBgColor = [
-          "#df8e1d"
-        ];
-        unstagedChangesColor = [
-          "#d20f39"
-        ];
-        defaultFgColor = [
-          "#4c4f69"
-        ];
-        authorColors."*" = "#7287fd";
       };
     };
   };

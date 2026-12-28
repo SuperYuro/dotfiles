@@ -28,6 +28,12 @@
     disko.url = "github:nix-community/disko/v1.13.0";
     disko.inputs.nixpkgs.follows = "nixpkgs";
 
+    # Catppuccin 配色 (frappe) を HM 対応アプリへ横断適用する flake。
+    # nixpkgs はホスト側に追従させる (モジュールはグローバル pkgs を使うため
+    # flake.lock も軽く保てる)。アプリ個別の色指定は home/programs/theme.nix 参照。
+    catppuccin.url = "github:catppuccin/nix";
+    catppuccin.inputs.nixpkgs.follows = "nixpkgs";
+
     # 再起動時に / をリセットし、宣言した状態のみ /persistent に永続化する
     # (hosts/nixos/impermanence.nix 参照)。
     # 開発用の nixpkgs / home-manager 入力は使わないので follows = "" で外し、
@@ -44,6 +50,7 @@
       home-manager,
       pi,
       nixvim,
+      catppuccin,
       disko,
       impermanence,
       ...
@@ -80,6 +87,8 @@
               imports = [
                 ./home/home.nix
                 nixvim.homeModules.nixvim
+                # Catppuccin (frappe) 用の HM モジュール。設定は home/programs/theme.nix
+                catppuccin.homeModules.catppuccin
               ];
             };
           }

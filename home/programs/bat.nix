@@ -1,7 +1,5 @@
-# bat — Catppuccin Latte テーマ (bat 0.26 本体に同梱されているため追加のテーマ導入は不要)
+# bat — 配色 catppuccin-frappe は catppuccin.bat モジュールが設定する
+# (themes."Catppuccin Frappe" + config.theme。theme.nix 参照)。
 {
-  programs.bat = {
-    enable = true;
-    config.theme = "Catppuccin Latte";
-  };
+  programs.bat.enable = true;
 }

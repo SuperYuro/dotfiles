@@ -10,8 +10,10 @@
   colorschemes.catppuccin = {
     enable = true;
     # settings は freeform。旧 after/plugin/colorscheme.lua の設定をそのまま渡す
+    # (flavour は環境統一のため frappe。flake の catppuccin.nvim は使わず
+    #  NixVim 側で管理 — theme.nix の catppuccin.nvim.enable = false 参照)
     settings = {
-      flavour = "latte";
+      flavour = "frappe";
       float = {
         transparent = false;
         solid = true;

@@ -15,8 +15,8 @@
 
     autosuggestion = {
       enable = true;
-      # 補完候補のグレー (fish 風の淡い表示 / Catppuccin Latte の overlay0)
-      highlight = "fg=#9ca0b0";
+      # 補完候補のグレー (fish 風の淡い表示 / Catppuccin Frappe の overlay0)
+      highlight = "fg=#737994";
     };
 
     syntaxHighlighting.enable = true;
