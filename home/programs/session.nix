@@ -11,6 +11,24 @@
   # システム側 hosts/nixos/searx.nix の待ち受け (127.0.0.1:8080) と一致させる。
   home.sessionVariables.SEARXNG_URL = "http://127.0.0.1:8080";
 
+  # Firefox: 動画再生時のアイドル抑制に Wayland idle-inhibit プロトコルを強制使用。
+  # 未指定だと Firefox は D-Bus 系 (org.freedesktop.ScreenSaver / portal の Inhibit)
+  # を先に試す。labwc では wlr portal に Inhibit が無いため gtk portal に
+  # フォールバックするが、その gtk portal は実際に何も抑制しないのに「成功」を
+  # 返すため、Firefox は Wayland idle-inhibitor に到達せず、YouTube 再生中に
+  # swayidle がロック発動してしまう (参考: labwc discussion #1503 /
+  # Firefox widget/gtk/WakeLockListener.cpp の MOZ_WAKE_LOCK_TYPE)。
+  # WaylandIdleInhibit を指定すると Firefox が自窓のサーフェースにインヒビタを
+  # 作成し、labwc (src/idle.c) 経由で wlr_idle_notifier_v1 へ伝播 → 再生中は
+  # 下記の swayidle タイマー (300s ロック / 600s monitor-power off) がリセットされる。
+  # 注意: この変数はプロセス起動時に読まれる。変更後はログインセッションの
+  # 再作成 (ログアウト→ログイン) または新しいターミナルからの Firefox 再起動が
+  # 必要。waybar 経由で起動した Firefox には届かない (waybar は
+  # home.sessionVariables を持たない) ため、将来 waybar にランチャーを足す場合
+  # は代替として xdg.portal の Inhibit=none (hosts/nixos/configuration.nix) を
+  # 検討する。
+  home.sessionVariables.MOZ_WAKE_LOCK_TYPE = "WaylandIdleInhibit";
+
   # ---- swaylock ----
   # PAM 認証にはシステム側の security.pam.services.swaylock が必要
   # (hosts/nixos/configuration.nix で設定済み)。
