@@ -38,6 +38,9 @@
     blueman             # tray: Bluetooth (session.nix)
     thunar              # ファイルマネージャ (labwc W-E / Windows の Win+E 相当)
 
+    # --- GUI アプリ ---
+    prismlauncher       # Minecraft ランチャー (Qt 製、複数インスタンス管理可)
+
     # (旧 Neovim vim.pack / treesitter ビルド用の gcc は廃止。
     # NixVim はパーサを nixpkgs 提供のビルド済みバイナリで使う)
 
