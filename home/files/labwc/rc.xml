@@ -5,13 +5,15 @@
   リファレンス: labwc-config(5) / labwc-actions(5) / labwc-menu(5)
   設定の再読み込み: W-S-r (Reconfigure) または `killall -HUP labwc`
 
-  niri からのキーマッピング方針:
-  - 「列移動 / 合体 / 分離 / プリセット幅」はスタッキング型では意味を持たないため
-    スナップ (ToggleSnapToEdge) / 最大化 / シェードへ置換
-  - ワークスペース (Mod+1..9 / Mod+Ctrl+n / Mod+Page_Up/Down) と
-    モニター間移動 (Mod+Shift+矢印) は niri と同キーへ揃えた
-  - niri の overview (Mod+O) は labwc に無いため
-    client-list-combined-menu (全ワークスペースの窓一覧) を割り当て
+  キーマッピング方針 (Windows Keys 準拠):
+  - ウィンドウ操作 / スクショ / デスクトップは Windows のキー配置に揃えた
+    (Win+↑ 最大化 / Win+↓ 復元・最小化 / Win+←→ 半画面スナップ /
+     Print・Win+Shift+S スクショ / Win+Ctrl+←→ デスクトップ切替 /
+     Win+D デスクトップ表示 / Win+E ファイルマネージャ / Win+R 実行 等)
+  - labwc の Execute は ~ のみ展開し shell は通さない ($HOME は展開されない)。
+    スクリプトは ~/.local/bin/... のチルデ形式で呼ぶこと
+  - 単体修飾子のキーバインド (W-S 等) は labwc は不支持 (keysym が必須)。
+    Windows の Win+S (検索) は W-s (Super+s) としてバインドする
 -->
 <labwc_config>
 
@@ -29,7 +31,7 @@
     <policy>cascade</policy>
   </placement>
 
-  <!-- ===== ワークスペース (niri parity: 9) ===== -->
+  <!-- ===== ワークスペース (9 個) ===== -->
   <desktops number="9" />
 
   <!-- ===== フォーカス (niri 時代同様クリックフォーカス) ===== -->
@@ -47,7 +49,7 @@
     <topMaximize>yes</topMaximize>
   </snapping>
 
-  <!-- ===== ウィンドウスイッチャー (A-Tab / W-Tab) ===== -->
+  <!-- ===== ウィンドウスイッチャー (A-Tab / A-S-Tab の OSD) ===== -->
   <windowSwitcher>
     <osd show="yes" style="thumbnail" output="focused" />
   </windowSwitcher>
@@ -76,22 +78,32 @@
   </theme>
 
   <!-- ===== キーボード =====
-       既定の <default /> は読まずに全部明示 (labwc の既定は W-d=show-desktop 等
-       niri 系キーコンフと食い違うため)。 -->
+       既定の <default /> は読まずに全部明示 (labwc 既定の変更に左右されず
+       バインドを固定するため)。 -->
   <keyboard>
     <numlock>on</numlock>
 
-    <!-- ===== アプリ起動 (niri parity) ===== -->
+    <!-- ===== アプリ起動 (Windows Keys) ===== -->
     <keybind key="W-Return">
       <action name="Execute" command="foot" />
     </keybind>
     <keybind key="W-t">
       <action name="Execute" command="foot" />
     </keybind>
-    <keybind key="W-d">
+    <!-- Win+S: 検索 (アプリランチャー) -->
+    <keybind key="W-s">
       <action name="Execute" command="fuzzel" />
     </keybind>
-    <keybind key="W-A-l">
+    <!-- Win+E: ファイルマネージャ (Explorer 相当) -->
+    <keybind key="W-e">
+      <action name="Execute" command="thunar" />
+    </keybind>
+    <!-- Win+R: 実行ダイアログ -->
+    <keybind key="W-r">
+      <action name="Execute" command="~/.local/bin/run" />
+    </keybind>
+    <!-- Win+L: 画面ロック -->
+    <keybind key="W-l">
       <action name="Execute" command="swaylock" />
     </keybind>
 
@@ -109,62 +121,45 @@
       <action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle" />
     </keybind>
 
-    <!-- ===== ウィンドウ操作 ===== -->
-    <keybind key="W-q">
-      <action name="Close" />
-    </keybind>
+    <!-- ===== ウィンドウ操作 (Windows Keys) ===== -->
     <keybind key="A-F4">
       <action name="Close" />
     </keybind>
-    <keybind key="W-m">
-      <action name="Iconify" />
+    <!-- Win+D: デスクトップの表示 / 戻す -->
+    <keybind key="W-d">
+      <action name="ToggleShowDesktop" />
     </keybind>
-    <keybind key="W-f">
+    <!-- Win+↑: 最大化 -->
+    <keybind key="W-Up">
       <action name="ToggleMaximize" />
+    </keybind>
+    <!-- Win+↓: 最大化 / スナップ中なら復元、フローティングなら最小化。
+         If は最大化軸・タイル状態を OR で照合し、いずれかなら UnSnap
+         (最大化・タイル両方の復元を担う)、でなければ Iconify -->
+    <keybind key="W-Down">
+      <action name="If">
+        <query><maximized>both</maximized></query>
+        <query><maximized>horizontal</maximized></query>
+        <query><maximized>vertical</maximized></query>
+        <query><tiled>any</tiled></query>
+        <then><action name="UnSnap" /></then>
+        <else><action name="Iconify" /></else>
+      </action>
     </keybind>
     <keybind key="W-S-f">
       <action name="ToggleFullscreen" />
     </keybind>
-    <!-- niri の Mod+C (center-column) 相当 -->
-    <keybind key="W-c">
-      <action name="ToggleSnapToEdge" direction="center" />
-    </keybind>
-    <!-- labwc 独有: タイトルバーだけ残して巻き上げ / 全窓最小化 -->
-    <keybind key="W-s">
-      <action name="ToggleShade" />
-    </keybind>
-    <keybind key="W-S-d">
-      <action name="ToggleShowDesktop" />
-    </keybind>
-    <!-- スナップ / 最大化を元 geometry へ戻す -->
-    <keybind key="W-S-u">
-      <action name="UnSnap" />
-    </keybind>
 
-    <!-- ===== スナップ (niri の Mod+H/J/K/L = 移動位置の筋肉記憶を流用) ===== -->
+    <!-- ===== スナップ (Windows の Win+←/→ = 左右半画面) ===== -->
     <keybind key="W-Left">
       <action name="ToggleSnapToEdge" direction="left" />
-    </keybind>
-    <keybind key="W-h">
-      <action name="ToggleSnapToEdge" direction="left" />
-    </keybind>
-    <keybind key="W-Down">
-      <action name="ToggleSnapToEdge" direction="down" />
-    </keybind>
-    <keybind key="W-j">
-      <action name="ToggleSnapToEdge" direction="down" />
-    </keybind>
-    <keybind key="W-Up">
-      <action name="ToggleSnapToEdge" direction="up" />
-    </keybind>
-    <keybind key="W-k">
-      <action name="ToggleSnapToEdge" direction="up" />
     </keybind>
     <keybind key="W-Right">
       <action name="ToggleSnapToEdge" direction="right" />
     </keybind>
-    <keybind key="W-l">
-      <action name="ToggleSnapToEdge" direction="right" />
+    <!-- Win+Z: スナップ / 最大化を元 geometry へ戻す (Win11 Snap layout 相当) -->
+    <keybind key="W-z">
+      <action name="UnSnap" />
     </keybind>
 
     <!-- ===== ウィンドウ切替 ===== -->
@@ -174,28 +169,24 @@
     <keybind key="A-S-Tab">
       <action name="PreviousWindow" />
     </keybind>
+    <!-- Win+Tab: タスクビュー相当 (全ワークスペースの窓一覧) -->
     <keybind key="W-Tab">
-      <action name="NextWindow" />
-    </keybind>
-    <keybind key="W-S-Tab">
-      <action name="PreviousWindow" />
-    </keybind>
-    <!-- niri の Mod+O (overview) 相当: 全ワークスペースの窓一覧 -->
-    <keybind key="W-o">
       <action name="ShowMenu" menu="client-list-combined-menu" />
     </keybind>
-    <!-- タイトルバーの窓メニュー相当 -->
+    <!-- タイトルバーの窓メニュー相当 (Windows の Alt+Space) -->
     <keybind key="A-Space">
       <action name="ShowMenu" menu="client-menu" />
     </keybind>
 
-    <!-- ===== ワークスペース (niri parity) ===== -->
-    <keybind key="W-Page_Down">
-      <action name="GoToDesktop" to="right" />
-    </keybind>
-    <keybind key="W-Page_Up">
+    <!-- ===== ワークスペース (Windows Keys) ===== -->
+    <!-- Win+Ctrl+←/→: デスクトップの切替 -->
+    <keybind key="W-C-Left">
       <action name="GoToDesktop" to="left" />
     </keybind>
+    <keybind key="W-C-Right">
+      <action name="GoToDesktop" to="right" />
+    </keybind>
+    <!-- Win+数字: デスクトップへジャンプ (labwc にタスクバーが無いため。niri 時代から維持) -->
     <keybind key="W-1">
       <action name="GoToDesktop" to="1" />
     </keybind>
@@ -223,80 +214,81 @@
     <keybind key="W-9">
       <action name="GoToDesktop" to="9" />
     </keybind>
-    <keybind key="W-C-Page_Down">
-      <action name="SendToDesktop" to="right" follow="no" />
-    </keybind>
-    <keybind key="W-C-Page_Up">
-      <action name="SendToDesktop" to="left" follow="no" />
-    </keybind>
+    <!-- Win+Ctrl+数字: 該当デスクトップへ (Windows の Win+Ctrl+数字) -->
     <keybind key="W-C-1">
-      <action name="SendToDesktop" to="1" follow="no" />
+      <action name="GoToDesktop" to="1" />
     </keybind>
     <keybind key="W-C-2">
-      <action name="SendToDesktop" to="2" follow="no" />
+      <action name="GoToDesktop" to="2" />
     </keybind>
     <keybind key="W-C-3">
-      <action name="SendToDesktop" to="3" follow="no" />
+      <action name="GoToDesktop" to="3" />
     </keybind>
     <keybind key="W-C-4">
-      <action name="SendToDesktop" to="4" follow="no" />
+      <action name="GoToDesktop" to="4" />
     </keybind>
     <keybind key="W-C-5">
-      <action name="SendToDesktop" to="5" follow="no" />
+      <action name="GoToDesktop" to="5" />
     </keybind>
     <keybind key="W-C-6">
-      <action name="SendToDesktop" to="6" follow="no" />
+      <action name="GoToDesktop" to="6" />
     </keybind>
     <keybind key="W-C-7">
-      <action name="SendToDesktop" to="7" follow="no" />
+      <action name="GoToDesktop" to="7" />
     </keybind>
     <keybind key="W-C-8">
-      <action name="SendToDesktop" to="8" follow="no" />
+      <action name="GoToDesktop" to="8" />
     </keybind>
     <keybind key="W-C-9">
-      <action name="SendToDesktop" to="9" follow="no" />
+      <action name="GoToDesktop" to="9" />
     </keybind>
 
-    <!-- ===== モニター間 (niri parity) ===== -->
+    <!-- ===== モニター間 (Windows 11: Win+Shift+矢印 = 窓を隣接モニターへ移動) ===== -->
+    <!-- Win+Shift+矢印: 窓を隣接モニターへ移動 (移動した窓がアクティブのまま＝フォーカス追随) -->
     <keybind key="W-S-Left">
-      <action name="FocusOutput" direction="left" wrap="yes" />
-    </keybind>
-    <keybind key="W-S-Down">
-      <action name="FocusOutput" direction="down" wrap="yes" />
-    </keybind>
-    <keybind key="W-S-Up">
-      <action name="FocusOutput" direction="up" wrap="yes" />
-    </keybind>
-    <keybind key="W-S-Right">
-      <action name="FocusOutput" direction="right" wrap="yes" />
-    </keybind>
-    <keybind key="W-C-S-Left">
       <action name="MoveToOutput" direction="left" wrap="yes" />
     </keybind>
-    <keybind key="W-C-S-Down">
+    <keybind key="W-S-Down">
       <action name="MoveToOutput" direction="down" wrap="yes" />
     </keybind>
-    <keybind key="W-C-S-Up">
+    <keybind key="W-S-Up">
       <action name="MoveToOutput" direction="up" wrap="yes" />
     </keybind>
-    <keybind key="W-C-S-Right">
+    <keybind key="W-S-Right">
       <action name="MoveToOutput" direction="right" wrap="yes" />
     </keybind>
+    <!-- Win+Ctrl+Shift+矢印: フォーカスだけ隣接モニターへ (窓は動かさない。
+         Windows に対応無いため niri 時代から温存。窓移動は上の Win+Shift+矢印) -->
+    <keybind key="W-C-S-Left">
+      <action name="FocusOutput" direction="left" wrap="yes" />
+    </keybind>
+    <keybind key="W-C-S-Down">
+      <action name="FocusOutput" direction="down" wrap="yes" />
+    </keybind>
+    <keybind key="W-C-S-Up">
+      <action name="FocusOutput" direction="up" wrap="yes" />
+    </keybind>
+    <keybind key="W-C-S-Right">
+      <action name="FocusOutput" direction="right" wrap="yes" />
+    </keybind>
 
-    <!-- ===== スクショ (niri 内蔵 UI の代替。scripts/screenshot 参照) ===== -->
+    <!-- ===== スクショ (Windows Keys。scripts/screenshot 参照) ===== -->
+    <!-- Print: 画面全体 -->
     <keybind key="Print">
-      <action name="Execute" command="$HOME/.local/bin/screenshot region" />
+      <action name="Execute" command="~/.local/bin/screenshot full" />
     </keybind>
-    <keybind key="C-Print">
-      <action name="Execute" command="$HOME/.local/bin/screenshot full" />
+    <!-- Win+Shift+S: 範囲選択 (Snipping Tool 相当) -->
+    <keybind key="W-S-s">
+      <action name="Execute" command="~/.local/bin/screenshot region" />
     </keybind>
+    <!-- Alt+Print: アクティブウィンドウ -->
     <keybind key="A-Print">
-      <action name="Execute" command="$HOME/.local/bin/screenshot window" />
+      <action name="Execute" command="~/.local/bin/screenshot window" />
     </keybind>
 
-    <!-- ===== クリップボード履歴 (cliphist + fuzzel。niri parity) ===== -->
-    <keybind key="C-A-v">
-      <action name="Execute" command="$HOME/.local/bin/clipboard-picker" />
+    <!-- ===== クリップボード履歴 (cliphist + fuzzel。Windows の Win+V) ===== -->
+    <keybind key="W-v">
+      <action name="Execute" command="~/.local/bin/clipboard-picker" />
     </keybind>
 
     <!-- ===== セッション制御 ===== -->
@@ -310,7 +302,7 @@
          wlopm は出力名必須なので全出力を処理する helper を呼ぶ。OFF は
          入力で自動復帰 (wlroots の DPMS 相当)。 -->
     <keybind key="W-S-p">
-      <action name="Execute" command="$HOME/.local/bin/monitor-power off" />
+      <action name="Execute" command="~/.local/bin/monitor-power off" />
     </keybind>
     <!-- rc.xml / menu.xml / theme の再読み込み -->
     <keybind key="W-S-r">

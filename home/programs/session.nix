@@ -49,7 +49,7 @@
   };
 
   # ---- cliphist: クリップボード履歴 (wl-clipboard 連携) ----
-  # 履歴ピッカーは labwc の C-A-v (scripts/clipboard-picker)。
+  # 履歴ピッカーは labwc の W-v (scripts/clipboard-picker)。
   # cliphist 0.7 には `daemon` サブコマンドがない (store|list|decode|…)
   # ため、公式ドキュメント通り wl-paste --watch でストアを起動する。
   systemd.user.services.cliphist = {
@@ -161,6 +161,10 @@
   };
   home.file.".local/bin/monitor-power" = {
     source = ../scripts/monitor-power;
+    executable = true;
+  };
+  home.file.".local/bin/run" = {
+    source = ../scripts/run;
     executable = true;
   };
 }

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Win+R 相当の実行ダイアログ: PATH 上のコマンドを fuzzel でピッカー表示し、
+# 選択行を sh -c で実行する。
+# labwc key-bind (home/files/labwc/rc.xml): W-r
+#
+# 注: fuzzel --dmenu は stdin の行を候補として選択行を stdout へ出すピッカー
+#     であり、自由入力をそのまま実行する run モードは持たない。そのため
+#     compgen -c (bash 組み込み、PATH 上の全実体列挙) で候補を供給する。
+#     引数付きコマンドの再実行は行えない (拡張案: zsh 履歴とマージする)。
+set -euo pipefail
+
+# Esc キャンセル時 fuzzel は非ゼロ終了する → pipefail / set -e を抑止する。
+cmd="$(compgen -c | sort -u | fuzzel --dmenu -p 'run> ' || true)"
+
+if [ -n "$cmd" ]; then
+  sh -c "$cmd"
+fi

@@ -36,6 +36,7 @@
     swaybg              # 壁紙 (単色。session.nix のサービスから参照)
     networkmanagerapplet  # tray: Wi-Fi 等 (session.nix)
     blueman             # tray: Bluetooth (session.nix)
+    thunar              # ファイルマネージャ (labwc W-E / Windows の Win+E 相当)
 
     # (旧 Neovim vim.pack / treesitter ビルド用の gcc は廃止。
     # NixVim はパーサを nixpkgs 提供のビルド済みバイナリで使う)

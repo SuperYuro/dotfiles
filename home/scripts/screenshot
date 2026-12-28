@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # スクショ: grim + slurp → ~/Pictures/Screenshots に保存 + クリップボードへ。
 # labwc key-bind (home/files/labwc/rc.xml):
-#   region (既定) = Print / full = Ctrl+Print / window = Alt+Print
+#   full = Print / region = Win+Shift+S / window = Alt+Print
 set -euo pipefail
 
 mode="${1:-region}"

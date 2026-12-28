@@ -161,8 +161,8 @@ flake.nix
   Manager files, Waybar’s `wlr/*` modules, and `graphical-session.target`.
   fcitx5 is started through XDG autostart; do not add a duplicate manual user
   service. `wlopm` needs an output name, so use the `monitor-power` helper for
-  all outputs. labwc `Execute` does not invoke a shell; helper commands use
-  absolute `$HOME/.local/bin/...` paths.
+  all outputs. labwc `Execute` does not invoke a shell and expands only `~`
+  (not `$HOME`); helper commands use the tilde form `~/.local/bin/...`.
 - **NixVim has intentional exceptions.** Its input has a separate nixpkgs pin,
   and the two unfree plugins are explicitly allowed in
   `home/programs/nixvim.nix`. LSP servers and formatters come from nixpkgs

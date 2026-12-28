@@ -241,32 +241,32 @@ regreet のセッション一覧には labwc のみが残る。
 | スクショ | niri 内蔵 UI | grim/slurp (`home/scripts/screenshot` に full/window モード追加) |
 | portal | gtk (+gnome 検討) | **xdg-desktop-portal-wlr** (programs.labwc が有効化)。labwc 同梱 portals.conf |
 
-## 主要 keybind (labwc。W = Super) — niri からの写像
+## 主要 keybind (labwc。W = Super) — Windows Keys 準拠
 
-スタッキング型では「列移動 / 合体 / 分離 / プリセット幅」が意味を失うため、
-スナップ (ToggleSnapToEdge) / 最大化 / シェードへ再割り当てした。
-ワークスペース・モニター間・起動系は niri と同キーに揃えてある。
+ウィンドウ操作 / スクショ / デスクトップは Windows のキー配置に揃えた。
+旧 niri 系のキー (W-hjkl / W-f / W-c / W-o / PageUp/Dn / C-Print 等) は撤去済み。
+注: labwc は単体修飾子 (W-S 等) のキーバインドを不支持 (keysym が必須) のため、
+Windows の Win+S (検索) は `W-s` (Super+s) として割当てている。
 
-| Key | 動作 | 備考 |
+| Key | 動作 | Windows 対応 |
 |---|---|---|
-| `W-Return`/`W-t` / `W-d` | foot / fuzzel | niri と同じ |
-| `W-h/j/k/l`・矢印 | 左右上下へスナップ (半画面) | niri のフォーカス移動位置を流用 |
-| `W-c` | 中央スナップ | niri Mod+C (center-column) 相当 |
-| `W-f` / `W-S-f` / `W-S-u` | 最大化 / フルスクリーン / スナップ解除 | |
-| `W-s` / `W-S-d` / `W-m` | シェード / 全最小化 / 最小化 | labwc 独有 |
-| `A-Tab`/`W-Tab` | ウィンドウ切替 (thumbnail OSD) | |
-| `W-o` | 全ワークスペースの窓一覧 | niri Mod+O 相当 |
-| `A-Space` | 窓メニュー | |
-| `W-1..9` / `W-C-1..9` / `W-PageUp/Dn` | ワークスペース移動 / 送る | niri と同じ |
-| `W-S-矢印` / `W-C-S-矢印` | モニター間フォーカス / 窓移動 | niri と同じ |
-| `Print`/`C-Print`/`A-Print` | スクショ (範囲 / 画面 / ウィンドウ) | niri 内蔵 UI の代替 |
-| `C-A-v` | クリップボード履歴 | niri と同じ |
-| `W-A-l` | swaylock | niri と同じ |
-| `W-S-p` | 全モニター電源 OFF (入力で復帰) | niri power-off-monitors 相当 |
-| `W-S-r` | labwc 設定再読み込み (Reconfigure) | niri の hot-reload 相当 |
-| `W-Escape` | キーバインド一時無効化 (VM 等に渡す) | niri inhibit 相当 |
-| `W-S-e` / `C-A-Delete` | labwc 終了 | niri と同じ |
-| 音量キー (XF86…) | wpctl (ロック中でも可) | niri と同じ |
+| `W-Return`/`W-t` / `W-s` | foot / foot / fuzzel (検索) | Win+S (検索) |
+| `W-e` / `W-r` | thunar / 実行ダイアログ (scripts/run) | Win+E / Win+R |
+| `W-Up` / `W-Down` | 最大化 / 復元・最小化 (If: 最大化・タイル中なら UnSnap、でなければ Iconify) | Win+↑ / Win+↓ |
+| `W-Left`/`W-Right` / `W-z` | 左右半画面スナップ / スナップ復元 | Win+←→ / Win+Z |
+| `W-S-f` / `W-d` | フルスクリーン / デスクトップ表示 | (F11 相当) / Win+D |
+| `A-Tab`/`A-S-Tab` / `W-Tab` | ウィンドウ切替 (thumbnail OSD) / タスクビュー相当 | Alt+Tab / Win+Tab |
+| `A-F4` / `A-Space` | 閉じる / 窓メニュー | Alt+F4 / Alt+Space |
+| `W-C-矢印` / `W-C-1..9` / `W-1..9` | デスクトップ切替 / 該当デスクトップへ / デスクトップへ (維持) | Win+Ctrl+←→ / Win+Ctrl+数字 |
+| `W-S-矢印` / `W-C-S-矢印` | モニター間 窓移動 / フォーカス移動のみ | Win+Shift+矢印 (窓移動) |
+| `Print`/`W-S-s`/`A-Print` | スクショ (画面 / 範囲 / ウィンドウ) | Print / Win+Shift+S / Alt+Print |
+| `W-v` | クリップボード履歴 | Win+V |
+| `W-l` | swaylock | Win+L |
+| `W-S-p` | 全モニター電源 OFF (入力で復帰) | (Win+P 相当) |
+| `W-S-r` | labwc 設定再読み込み (Reconfigure) | (labwc 独自) |
+| `W-Escape` | キーバインド一時無効化 (VM 等に渡す) | (labwc 独自) |
+| `W-S-e` / `C-A-Delete` | labwc 終了 | (labwc 独自) |
+| 音量キー (XF86…) | wpctl (ロック中でも可) | (維持) |
 
 ## 適用済み手順
 
@@ -302,9 +302,13 @@ regreet 一覧に labwc / config symlink 確認済)。次のログインから l
 - **wlopm は出力名が必須**: `wlopm --off` 単体では `ERROR: '--off' needs an output name`。
   引数なし `wlopm` は全出力一覧 ("NAME on|off") を出すので、`monitor-power` スクリプトで
   列挙して順に処理している (swayidle / W-S-p 経由)。
-- **labwc の Execute は execvp** (~ は展開されるが shell は通さない): rc.xml の
-  PATH 依存を避けるためスクリプトは `$HOME/.local/bin/...` 絶対パスで呼ぶ。
-  user 環境 PATH には `~/.local/bin` と `~/.nix-profile/bin` が入っている。
+- **labwc の Execute は execvp**: `~` のみ展開し shell は通さない。
+  `$HOME` / `$foo` は展開されない (buf_expand_tilde は `~` のみ置換) ため、
+  スクリプトは `~/.local/bin/...` のチルデ形式で呼ぶ (旧 `$HOME/...` 表記は
+  リテラルパスとして静かに失敗していた)。引数は g_shell_parse_argv で分割される
+  が、パイプ / リダイレクト / 変数など shell 機能は `sh -c '...'` で包むこと。
+  user 環境 PATH には `~/.local/bin` と `~/.nix-profile/bin` が入るため
+  `foot` / `thunar` 等の素のコマンドも解決する。
 - **waybar**: niri の `niri/*` モジュールは使えない。`wlr/workspaces` は存在
   (sort-by-name 使用)。taskbar の format を `{icon}` にするとツールチップのみに。
 - **fcitx5 起動**: labwc が XDG autostart を読み、加えて NixOS の
