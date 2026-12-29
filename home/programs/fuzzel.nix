@@ -2,7 +2,7 @@
 #
 # 配色は catppuccin.fuzzel モジュールの include 委譲 (theme.nix 参照)。
 #
-# labwc: W-s (検索) で起動。cliphist ピッカー (scripts/clipboard-picker) と
+# labwc: W-s (検索) / W-d で起動。cliphist ピッカー (scripts/clipboard-picker) と
 # 実行ダイアログ (scripts/run) からも使う。
 { ... }:
 {

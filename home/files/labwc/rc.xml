@@ -125,9 +125,9 @@
     <keybind key="A-F4">
       <action name="Close" />
     </keybind>
-    <!-- Win+D: デスクトップの表示 / 戻す -->
+    <!-- Win+D: アプリランチャー -->
     <keybind key="W-d">
-      <action name="ToggleShowDesktop" />
+      <action name="Execute" command="fuzzel" />
     </keybind>
     <!-- Win+↑: 最大化 -->
     <keybind key="W-Up">
