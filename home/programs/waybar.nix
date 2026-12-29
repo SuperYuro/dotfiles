@@ -53,7 +53,14 @@
           format = "{}% MEM";
         };
         clock = {
-          format = "%a %H:%M";
+          # waybar 0.16 の clock は fmt/date 記法。素の strftime 文字列は
+          # 変換されずそのまま表示されるため {:%...} で括る。
+          # 曜日のロケール化には spec 冒頭に L フラグが必要 ("{:L%a ...}")。
+          # 日付 (年-月-日 曜日) + 時:分:秒。
+          format = "{:L%Y-%m-%d (%a) %H:%M:%S}";
+          # 曜日等を日本語表示にする (既定だと LANG=en_US.UTF-8 基準で英語になる)
+          locale = "ja_JP.UTF-8";
+          interval = 1; # 秒表示のため更新間隔を 1 秒に (既定 60 秒)
           tooltip = true;
         };
       };
