@@ -214,6 +214,11 @@
   # ユーザー設定は Home Manager の programs.zsh)
   programs.zsh.enable = true;
 
+  # 非Nixビルドの動的リンク済みバイナリ (AppImage や手動配置のツール等) を
+  # そのまま実行できるよう nix-ld を有効化。
+  # 不足ライブラリが出たら programs.nix-ld.libraries に pkgs.xxx を追加する。
+  programs.nix-ld.enable = true;
+
   # 日本語入力 (fcitx5 + Mozc)。labwc も input-method-v2 をネイティブサポート
   # しているため、セッション内で fcitx5 が起動していれば動作する。
   # なお i18n.inputMethod が同梱する XDG autostart (org.fcitx.Fcitx5.desktop) は
