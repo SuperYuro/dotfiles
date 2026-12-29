@@ -4,10 +4,12 @@
 # 経由で labwc から自動起動)。
 #
 # niri 時代の niri/workspaces / niri/window は使えない:
-#   - ワークスペース → wlr/workspaces (ext-workspace-manager-v1。labwc 実装済み、
-#     waybar 0.16 組み込み)
-#   - 窓情報        → wlr/taskbar (zwlr-foreign-toplevel-management-v1。同上)。
-#     タスクバー形式なのでタスククリックで activate / 最小化切替が可能。
+#   - ワークスペース → ext/workspaces (ext-workspace-manager-v1。labwc 実装済み)。
+#     waybar 0.16 で wlr/workspaces は ext/workspaces に改名された
+#     (旧名だと "Unknown module" になる。factory.cpp 参照)
+#   - 窓情報        → wlr/taskbar (zwlr-foreign-toplevel-management-v1)。左ではなく
+#     センターに置き、active-only + {title} でフォーカス中ウィンドウ名を表示。
+#     タスククリックで activate / 最小化切替が可能。
 { ... }:
 {
   programs.waybar = {
@@ -17,10 +19,11 @@
         layer = "top";
         position = "top";
         height = 34; # 30 だと "less than the minimum height: 34 required by the modules" 警告
-        modules-left = [ "wlr/workspaces" "wlr/taskbar" ];
+        modules-left = [ "ext/workspaces" ];
+        modules-center = [ "wlr/taskbar" ];
         modules-right = [ "tray" "pulseaudio" "cpu" "memory" "clock" ];
 
-        "wlr/workspaces" = {
+        "ext/workspaces" = {
           # labwc のワークスペース OSD (labwc 側で描画) と二重表示にならないよう
           # 表示はコンパクトに。クリックで切替可能。
           format = "{name}";
@@ -28,11 +31,13 @@
           on-click = "activate";
         };
         "wlr/taskbar" = {
-          # アイコンのみ (タイトルはツールチップ表示)。app 名も出したい場合は
-          # format に {app_name} を足す。
+          # センター: フォーカス中のウィンドウ名のみ表示 (active-only)。
+          # アイコン付き。
+          format = "{icon} {title}";
           icon-size = 18;
-          spacing = 6;
-          format = "{icon}";
+          active-only = true;
+          truncate = true; # 長いタイトルは末尾を省略 (…)
+          tooltip = true;
           "on-click" = "activate";
           "on-click-middle" = "close";
           "on-click-right" = "minimize-raise";

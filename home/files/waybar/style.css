@@ -37,24 +37,24 @@ window#waybar {
   color: #303446;
 }
 
-/* labwc: wlr/taskbar タスクボタン (wlr/workspaces と同じ面) */
-#taskbar button {
-  padding: 0 8px;
-  color: #a5adce;
-  background: transparent;
-  border-radius: 6px;
-  margin: 4px 2px;
+/* labwc: wlr/taskbar はセンターのウィンドウタイトル表示 (active-only)。
+   ボタン感を消してプレーンなテキストにする (常時 active 表示になるため) */
+#taskbar {
+  margin-left: 8px;
+  margin-right: 8px;
 }
 
-#taskbar button.active,
-#taskbar button.focused {
-  color: #303446;
-  background: #ca9ee6;
+#taskbar button {
+  padding: 0;
+  color: #c6d0f5;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  margin: 0;
 }
 
 #taskbar button.urgent {
-  background: #e78284;
-  color: #303446;
+  color: #e78284;
 }
 
 #taskbar button.minimized {
