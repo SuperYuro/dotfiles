@@ -7,6 +7,24 @@
     pi # Pi コーディングエージェント (github:earendil-works/pi, overlay 経由)
     llama-cpp-rocm # llama.cpp Vulkan バックエンド (RX 9070 XT / gfx1201 で GPU 推論)
 
+    # ffmpeg — RX 9070 XT (RDNA4) 向けカスタマイズ。
+    # VAAPI / Vulkan Video / AMF / V4L2 は既定の pkgs.ffmpeg で有効 (AMD 用
+    # HW アクセラレーション) なので、この端末で使わない NVIDIA 要素を
+    # 引き算し、FDK AAC を足す。
+    (ffmpeg.override {
+      # NVENC / CUVID / NVDEC / ffnvcodec 一式 (NVIDIA 専用)。アサートにより
+      # withNvcodec 一つ落とせば NV 系は連動して無効化される。
+      withNvcodec = false;
+      # NVDEC 用 PTX JIT (cuda-llvm)。無効化するとビルド依存の clang も落ちる。
+      withCudaLLVM = false;
+      # NVIDIA 世代の legacy ビデオ出力。AMD は VA-API / Vulkan が主経路。
+      withVdpau = false;
+      # FDK AAC は GPL ビルドとの併存に unfree 許可が必要
+      # (nixpkgs.config.allowUnfree = true は hosts/nixos/configuration.nix 設定済み)。
+      withUnfree = true;
+      withFdkAac = true; # 高音質 AAC エンコーダ
+    })
+
     # --- CLI ツール ---
     claude-code
     direnv
