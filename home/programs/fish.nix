@@ -6,6 +6,9 @@
 #     モジュールが frappe テーマを配置し shellInit で theme choose するため、
 #     旧 latte テーマファイルと手動 choose は削除済み (theme.nix 参照)。
 #     switch 後、初回の fish 起動時に catppuccin-frappe へ UV が更新される。
+#   - 共通エイリアス (cat / g など) は home.nix の home.shellAliases に集約済み
+#     (ls 系は programs.lsd のシェル統合が定義)。ここではシェル固有の
+#     エイリアスだけ定義する。
 { pkgs, ... }:
 
 {
@@ -15,29 +18,7 @@
     # 補完が自動生成される。pnpm / mise は Nix 提供の補完も使える。
 
     shellAliases = {
-      ls = "lsd";
-      lt = "lsd --tree";
-      cat = "bat";
-
-      l = "ls -1a";
-      ll = "ls -lh";
-      la = "ls -lha";
-
-      c = "cd";
-      th = "touch";
-      md = "mkdir";
-
-      g = "git";
-      v = "nvim";
-      vt = "nvim -c :terminal";
-
-      tm = "open-tmux";
-      copy = "xsel --input --clipboard";
-
       rl = "exec fish";
-      gl = "ghq-tmux";
-      pyvenv = "goto-venv";
-      lg = "lazygit";
     };
 
     shellAbbrs = {

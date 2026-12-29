@@ -5,6 +5,9 @@
 #   - zsh-autosuggestions / zsh-syntax-highlighting は HM がインストールする
 #     (旧 .zshrc の /usr/share 探索ハックは不要)。
 #   - プロンプトは自作の files/prompt.zsh を使用 (starship は fish のみ)。
+#   - 共通エイリアス (cat / g など) は home.nix の home.shellAliases に集約済み
+#     (ls 系は programs.lsd のシェル統合が定義)。ここではシェル固有の
+#     エイリアスだけ定義する。
 { lib, pkgs, config, ... }:
 
 {
@@ -43,29 +46,7 @@
     };
 
     shellAliases = {
-      ls = "lsd";
-      lt = "lsd --tree";
-      cat = "bat";
-
-      l = "ls -1a";
-      ll = "ls -lh";
-      la = "ls -lha";
-
-      c = "cd";
-      th = "touch";
-      md = "mkdir";
-
-      g = "git";
-      v = "nvim";
-      vt = "nvim -c :terminal";
-
-      tm = "open-tmux";
-      copy = "xsel --input --clipboard";
-
       rl = "exec zsh";
-      gl = "ghq-tmux";
-      pyvenv = "goto-venv";
-      lg = "lazygit";
     };
 
     initContent = lib.mkMerge [

@@ -26,11 +26,10 @@
     })
 
     # --- CLI ツール ---
+    # (fzf は programs/fzf.nix、direnv は programs/direnv.nix が管理)
     claude-code
-    direnv
     dust
     fd
-    fzf
     ghq
     pnpm
     ripgrep
@@ -67,16 +66,14 @@
   ];
 
   # グローバルな環境変数 (旧 zshrc / config.fish より)
+  # fzf の配色 (旧 FZF_DEFAULT_OPTS の frappe 手書き指定) は
+  # catppuccin.fzf へ委譲済み (programs/fzf.nix / theme.nix 参照)。
   home.sessionVariables = {
     EDITOR = "nvim";
     # virsh 等のデフォルト接続をシステム接続に (virt-manager は NixOS 側の
     # dconf 設定で qemu:///system に自動接続済み。グループ反映と同様に
     # 新しいログインセッションで反映)
     LIBVIRT_DEFAULT_URI = "qemu:///system";
-    # fzf (生 package 運用 / catppuccin.fzf は programs.fzf 未使用のため不启用。
-    # theme.nix 参照)。色は latte 版と同じ role の Catppuccin Frappe 値:
-    # base/surface0/surface1/text/overlay0/rosewater/red/mauve/lavender
-    FZF_DEFAULT_OPTS = ''--color=bg+:#414559,bg:#303446,spinner:#F2D5CF,hl:#E78284 --color=fg:#C6D0F5,header:#E78284,info:#CA9EE6,pointer:#F2D5CF --color=marker:#BABBF1,fg+:#C6D0F5,prompt:#CA9EE6,hl+:#E78284 --color=selected-bg:#51576D --color=border:#737994,label:#C6D0F5'';
   };
 
   home.sessionPath = [ "$HOME/.local/bin" ];

@@ -2,6 +2,10 @@
 #
 # 旧構成で mise が入れていた CLI ツール (bat, neovim, fzf, tmux など) は
 # Nix (home.packages / programs.*) へ移行済みなのでここでは管理しない。
+#
+# シェル統合はモジュール既定 (enable と同時に有効) で注入される:
+#   zsh: eval "$(mise activate zsh)" / fish: mise activate fish | source
+#   (生成済み確認済み。シェル側での余計な init は不要)。
 {
   programs.mise = {
     enable = true;

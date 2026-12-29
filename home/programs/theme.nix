@@ -6,10 +6,10 @@
 # 分担:
 #   - この flake の公式モジュールでテーマ生成するアプリ
 #       alacritty / bat / btop / cursors / delta / fish / foot / fuzzel /
-#       GTK アイコン / lazygit / lsd / mako / starship / swaylock
+#       fzf / GTK アイコン / lazygit / lsd / mako / starship / swaylock
 #     → 各アプリ側の raw な色指定 (latte 版) は削除済み。色はこの flake 由来。
 #   - 公式モジュールがない / 独自デザインを維持するアプリ
-#       tmux / waybar (自作 style.css) / labwc (自作 themerc) / fzf /
+#       tmux / waybar (自作 style.css) / labwc (自作 themerc) /
 #       zsh (autosuggest) / emacs / NixVim
 #     → 各設定ファイルで Latte → Frappe の同名パレット色へ手動置換している
 #       (base #303446, text #c6d0f5, overlay0 #737994, blue #8caaee,
@@ -32,6 +32,7 @@
     delta.enable = true; # features = catppuccin-frappe + [delta "catppuccin-frappe"] を git include
     fish.enable = true; # fish/themes へ frappe テーマ配置 + shellInit で theme choose
     foot.enable = true; # main.include = catppuccin-frappe.ini (公式 port)
+    fzf.enable = true; # FZF_DEFAULT_OPTS_FILE に公式 frappe 配色 (rc ファイル) を注入
     fuzzel.enable = true; # main.include で frappe 配色
     gtk.icon.enable = true; # Papirus (catppuccin-papirus-folders frappe/mauve, Dark 系)
     lazygit.enable = true; # LG_CONFIG_FILE で公式 frappe/mauve テーマを後読み
@@ -46,7 +47,6 @@
     nvim.enable = false; # Neovim は NixVim 側 (nixvim/ui.nix colorschemes.catppuccin) で管理
     fcitx5.enable = false; # fcitx5 は NixOS 側 i18n.inputMethod の package で動くため HM から差し替え不可
     zsh-syntax-highlighting.enable = false; # source 順序 (950) が HM の z-s-h 読込より早く無効化され得る
-    fzf.enable = false; # programs.fzf ではなく生 package。FZF_DEFAULT_OPTS は packages.nix で frappe 化
   };
 
   # catppuccin.cursors は home.pointerCursor の name/package しか設定せず、

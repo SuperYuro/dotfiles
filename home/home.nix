@@ -14,16 +14,43 @@
   # 既存ファイルを .bak に退避する (例: ~/.config/nvim/init.lua.bak)
   home.backupFileExtension = "bak";
 
+  # zsh / fish 共通のエイリアス (各 programs/*.nix の shellAliases は
+  # シェル固有の rl だけ)。bash にも適用されるが実害なし。
+  # ls / ll / la / lt は programs.lsd のシェル統合が定義するためここに無い
+  # (programs/lsd.nix 参照)。
+  home.shellAliases = {
+    cat = "bat";
+
+    l = "ls -1a";
+
+    c = "cd";
+    th = "touch";
+    md = "mkdir";
+
+    g = "git";
+    v = "nvim";
+    vt = "nvim -c :terminal";
+
+    tm = "open-tmux";
+    copy = "xsel --input --clipboard";
+
+    gl = "ghq-tmux";
+    pyvenv = "goto-venv";
+    lg = "lazygit";
+  };
+
   imports = [
     ./packages.nix
     ./programs/alacritty.nix
     ./programs/bat.nix
     ./programs/btop.nix
+    ./programs/direnv.nix
     ./programs/emacs.nix
     ./programs/fcitx5.nix
     ./programs/fish.nix
     ./programs/foot.nix
     ./programs/fuzzel.nix
+    ./programs/fzf.nix
     ./programs/gh.nix
     ./programs/git.nix
     ./programs/lazygit.nix
