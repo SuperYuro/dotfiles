@@ -74,6 +74,9 @@
     # dconf 設定で qemu:///system に自動接続済み。グループ反映と同様に
     # 新しいログインセッションで反映)
     LIBVIRT_DEFAULT_URI = "qemu:///system";
+    # Claude Code の自動更新抑止 (Nix 管理版が Store 外で自己更新するのを防ぐ)。
+    # 旧 programs/mise.nix の globalConfig.env から移動。
+    DISABLE_AUTOUPDATER = "1";
   };
 
   home.sessionPath = [ "$HOME/.local/bin" ];
