@@ -32,7 +32,21 @@
   </placement>
 
   <!-- ===== ワークスペース (9 個) ===== -->
-  <desktops number="9" />
+  <!-- ワークスペース名は番号のみ (waybar の ext/workspaces が {name} を表示するため、
+       labwc 側で "Workspace N" → "N" に命名する。labwc OSD にも反映される) -->
+  <desktops>
+    <names>
+      <name>1</name>
+      <name>2</name>
+      <name>3</name>
+      <name>4</name>
+      <name>5</name>
+      <name>6</name>
+      <name>7</name>
+      <name>8</name>
+      <name>9</name>
+    </names>
+  </desktops>
 
   <!-- ===== フォーカス (niri 時代同様クリックフォーカス) ===== -->
   <focus>
