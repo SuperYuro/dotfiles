@@ -58,11 +58,11 @@
                 subvolumes = {
                   "@" = {
                     mountpoint = "/";
-                    mountOptions = [ "compress=zstd" ];
+                    mountOptions = [ "compress=zstd" "noatime" ];
                   };
                   "@home" = {
                     mountpoint = "/home";
-                    mountOptions = [ "compress=zstd" ];
+                    mountOptions = [ "compress=zstd" "noatime" ];
                   };
                   "@nix" = {
                     mountpoint = "/nix";
@@ -70,7 +70,7 @@
                   };
                   "@log" = {
                     mountpoint = "/var/log";
-                    mountOptions = [ "compress=zstd" ];
+                    mountOptions = [ "compress=zstd" "noatime" ];
                   };
                   "@docker" = {
                     mountpoint = "/var/lib/docker";
@@ -88,7 +88,7 @@
                   # neededForBoot は impermanence 側で設定。
                   "@persistent" = {
                     mountpoint = "/persistent";
-                    mountOptions = [ "compress=zstd" ];
+                    mountOptions = [ "compress=zstd" "noatime" ];
                   };
                 };
               };

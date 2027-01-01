@@ -1,5 +1,5 @@
 # NixOS システム設定 (このリポジトリが唯一の真実)
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   imports = [
@@ -26,6 +26,50 @@
 
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  # ---- パフォーマンス調整 ----
+  # zram: スワップパーティションなし (disko) でも RAM 圧縮スワップで spike を吸収。
+  # 動機: llama.cpp server が常時 ~83GiB RSS を使い、MemFree が 1GiB 割れまで
+  # 詰まることがある (spike 時の OOM kill 防止)。サイズは zram-generator 自動
+  # (既定: RAM/4 ≈ 32GiB)。圧縮は zstd (9950X なら CPU コストは無視できる程度で
+  # lzo-rle より高圧縮)。
+  # 注意: switch 時の再起動はユニット側でスキップ (restartIfChanged=false)。設定
+  # 変更の反映は再起動時に。
+  # zram モジュールは組み込みでなく .ko のため、generator 実行前にロード済みと
+  # なるよう明示的に指定 (/dev/zram0 が無いと setup が "Device zram0 not found" で失敗)。
+  boot.kernelModules = [ "zram" ];
+  # セクション名はデバイス名そのまま ([zram0]) が必要 ([zram] は "Ignoring
+  # section" で無視され、setup が "Device zram0 not found" で失敗する)。
+  # zram-size 未指定の既定は min(ram/2, 4096MB) で小さいため明示 (128GiB -> 16GiB)。
+  services.zram-generator = {
+    enable = true;
+    settings.zram0 = {
+      compression-algorithm = "zstd";
+      zram-size = "ram / 8";
+    };
+  };
+
+  # CPU power profile (amd-pstate EPP) を powerprofilesctl で制御可能に。
+  # 既定プロファイルは balanced。恒久 performance は `powerprofilesctl set performance`
+  # (プロファイル選択は HW/ランタイム状態なので宣言しない)。TLP/auto-cpufreq は
+  # 未導入のため衝突なし。
+  services.power-profiles-daemon.enable = true;
+
+  # NMI watchdog 無効化 (perf で使わない限り不要な割り込み overhead を削減)。
+  boot.kernel.sysctl."kernel.nmi_watchdog" = 0;
+
+  # journald 上限 (@log サブボリュームの肥大防止: 既定は FS サイズ比 15% で
+  # 2TB だと数百 GB まで許容されてしまう)。26.11 では extraConfig 廃止に伴い
+  # journald.conf を構造化設定する settings.Journal を使う。
+  services.journald.settings.Journal.SystemMaxUse = "2G";
+
+  # 起動時間短縮: network-online.target への待ち (+2.9s 実測、critical-chain の
+  # docker -> multi-user -> graphical を阻塞) を廃止。NM 自体は起動後すぐ使える
+  # ため、docker / resolved / SearXNG 等は待たなくても動作する。
+  # 注意: 26.11 では networking.networkmanager.wait-online オプションが廃止され、
+  # networkmanager.nix が wantedBy を無条件設定するため mkForce で .wants を外す
+  # (ユニット自体は nm-online 用に残る)。
+  systemd.services.NetworkManager-wait-online.wantedBy = lib.mkForce [ ];
 
   networking.hostName = "hinotori";
 
@@ -281,6 +325,16 @@
     "nix-command"
     "flakes"
   ];
+
+  # GC: 30 日超の不要パスを週次で自動削除 (store 肥大防止)。
+  # nix.optimise.auto = false のまま: auto-optimise-store はビルド毎に store
+  # 全体をハッシュ照合するためビルドが遅くなる。間隔を空けて手動で
+  # `nix store optimise` を実行する方が速い。
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 30d";
+  };
 
   environment.systemPackages = with pkgs; [
     # labwc 本体は programs.labwc.enable (上記) が入れる。

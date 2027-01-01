@@ -755,3 +755,47 @@ wipe-root 下では `/etc/shadow` が毎ブート wipe され設定から再生�
 - `users.mutableUsers` は既定 `true` のまま (変更なし)
 - ハッシュファイルは impermanence の永続化エントリではない — `@persistent` サブボリューム上の
   素のファイル (perl が stage-2 で `/persistent/...` パスを直接読む。bind 宣言不要)
+
+# パフォーマンス調整 (2027-01-02)
+
+総合チューニング。動機は llama.cpp server 常時 ~83GiB RSS + Firefox 多タブで
+MemFree が 1GiB 割れまで詰まっていたこと (スワップ無し構成)。変更はすべて
+`hosts/nixos/configuration.nix` (「---- パフォーマンス調整 ----」節) と
+`hosts/nixos/disko.nix`。
+
+## 採用したもの
+
+| 変更 | 内容 | 効果 |
+| --- | --- | --- |
+| zram | `services.zram-generator` (zstd, `zram-size = ram / 8` ≈ 16GiB, prio 100) | spike 吸収 / OOM kill 防止。`boot.kernelModules = [ "zram" ]` 必須 (.ko なので) |
+| power-profiles-daemon | `services.power-profiles-daemon.enable` | amd-pstate EPP を `powerprofilesctl` で切替可能に (既定 balanced) |
+| nmi_watchdog | `boot.kernel.sysctl."kernel.nmi_watchdog" = 0` | 不要な割り込み overhead 削減 |
+| journald | `services.journald.settings.Journal.SystemMaxUse = "2G"` | @log 肥大防止 (既定は FS の 15% = 2TB だと数百 GB) |
+| wait-online | `systemd.services.NetworkManager-wait-online.wantedBy = lib.mkForce [ ]` | 起動 -2.9s (critical-chain の docker→graphical を阻塞していた) |
+| noatime | disko の @/@home/@log/@persistent に追加 (他サブボリュームと統一) | 小さな書込 IO 削減。switch で remount 済み |
+| nix GC | `nix.gc.automatic` weekly / 30d | store 肥大防止。`auto-optimise-store` はビルド毎の重複ハッシュ走査で遅くなるため false のまま、`nix store optimise` は手動で |
+
+## 26.11 でのはまりポイント (実測)
+
+- `networking.networkmanager.wait-online` / `waitOnline` オプションは**廃止済み**。
+  networkmanager.nix が `NetworkManager-wait-online` の wantedBy を無条件設定する
+  ため、`systemd.services.NetworkManager-wait-online.wantedBy = lib.mkForce [ ]` で外す。
+- `services.journald.extraConfig` も廃止 → `services.journald.settings.Journal.*` に移行。
+- zram-generator のセクション名は**デバイス名そのまま (`[zram0]`)** が必須。
+  `[zram]` にすると "Ignoring section" され、setup が `Device zram0 not found` で失敗する。
+  キーも `compression-algorithm` (=`zstd`)。`zram-size` 未指定の既定は
+  `min(ram/2, 4096)` MB で小さいので_expr式で明示 (`ram / 8`)。
+- zram setup は generator 起動順の関係で switch 中に自動では走らないことがある
+  (モジュール側 `restartIfChanged = false`)。手動反映は `modprobe zram` 後
+  `systemctl start systemd-zram-setup@zram0.service`。恒久反映は再起動で。
+
+## 据え置き / 未実施 (候補)
+
+- `-fa` (Flash Attention): llama.cpp サーバーは pi ハーネスが起動しており
+  flags は dotfiles 外。現状 `--cpu-moe` + `-ctk/-ctv q8_0`。VRAM は
+  14.2/17.1GiB (83%) でほぼ満杯のため、追加オフロード余地は小さい。
+- Ollama: `ollama ps` 空 = llama.cpp との二重ロード無し。未使用時はこのまま。
+- `powerprofilesctl set performance`: 恒久指定は HW ランタイム状態なので宣言せず。
+  必要時に手で設定 (再起動で balanced に戻る)。
+- 実測ベースライン (2027-01-02): 起動 26.0s (userspace 5.3s) / journal 121M /
+  dead paths 179。再起動後に `systemd-analyze` で比較すること。
