@@ -4,7 +4,8 @@
 # ("NAME on|off" を各行) から全出力名を列挙して順に処理する。
 #
 # 使い方: monitor-power off | on | toggle   (既定: off)
-# 呼び出し元: swayidle (session.nix) / labwc rc.xml W-S-p。
+# 呼び出し元: labwc rc.xml W-S-p と swayidle のモニター timeout
+# (session.nix。経過 360s = ロック後 60s で off、resume で on)。
 # 電源 OFF は入力で自動復帰する (wlroots の DPMS 相当)。
 set -euo pipefail
 

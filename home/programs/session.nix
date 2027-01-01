@@ -4,7 +4,7 @@
 # labwc は起動時に自力で graphical-session.target を有効化し、dbus の activation
 # environment も更新する (Wayland 単体 WM では珍しく systemd 統合内蔵)。
 # ここでのサービスはすべてその target に紐付く。
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   # ---- 環境変数 ----
   # pi の web_search (pi-skills 拡張 searxng-search) が参照するエンドポイント。
@@ -20,7 +20,7 @@
   # Firefox widget/gtk/WakeLockListener.cpp の MOZ_WAKE_LOCK_TYPE)。
   # WaylandIdleInhibit を指定すると Firefox が自窓のサーフェースにインヒビタを
   # 作成し、labwc (src/idle.c) 経由で wlr_idle_notifier_v1 へ伝播 → 再生中は
-  # 下記の swayidle タイマー (300s ロック / 600s monitor-power off) がリセットされる。
+  # 下記の swayidle タイマー (300s ロック / ロック後 +60s モニター OFF) がリセットされる。
   # 注意: この変数はプロセス起動時に読まれる。変更後はログインセッションの
   # 再作成 (ログアウト→ログイン) または新しいターミナルからの Firefox 再起動が
   # 必要。waybar 経由で起動した Firefox には届かない (waybar は
@@ -37,16 +37,29 @@
   # 公式設定にない挙動系のみここで上書きする。
   programs.swaylock = {
     enable = true;
+    # 注意: swaylock 1.8.6 には DPMS 系オプションが無い。存在しないキーを
+    # settings に入れると config が長いオプションとして解釈され、
+    # 「unrecognized option」で swaylock が usage を出力して終了する (ロック自体が
+    # 壊れる) ので、swaylock に無いキーは追加しないこと。
     settings = {
       "show-failed-attempts" = true;
       "indicator-idle-visible" = true;
     };
   };
 
-  # ---- swayidle: 5 分放置でロック、10 分でモニター電源 OFF ----
+  # ---- swayidle: 5 分放置でロック → さらに 60s (経過 360s) でモニター OFF ----
   # labwc の ext-idle-notify / ext-session-lock に対応。
-  # モニター電源は labwc が wlr-output-power-management-v1 を実装しており、
-  # そのクライアント wlopm で ON/OFF する (rc.xml の W-S-p も同じ)。
+  # 注意: swayidle の timeout は入れ子ではなく、すべて「無操作開始からの
+  # 絶対経過時間」で ext-idle-notify に並列登録される (main.c の
+  # enable_timeouts が各 timeout を個別に register する)。したがって
+  # 「ロック (300s) 後 60s」は timeout 360 と書く。360 > 300 なので
+  # タイマー由来のモニター OFF は常にロック中のみ。ロック前 (0-300s) は
+  # モニターは消えない。
+  # 復帰は resume (入力で monitor-power on。キーストロークは swaylock にも
+  # 届くのでそのまま解錠される)。手動 OFF は rc.xml の W-S-p のまま。
+  # monitor-power は ~/.local/bin の home.file スクリプト。swayidle のコマンド
+  # は sh 経由で PATH 依存になるため、過去に「command not found」実績あり。
+  # 絶対パスで書く。
   systemd.user.services.swayidle = {
     Unit = {
       Description = "Idle manager (swayidle) — lock & DPMS for labwc";
@@ -57,8 +70,8 @@
       ExecStart = ''
         ${pkgs.swayidle}/bin/swayidle -w \
           timeout 300 '${pkgs.swaylock}/bin/swaylock -f' \
-          timeout 600 'monitor-power off' \
-          resume 'monitor-power on' \
+          timeout 360 '${config.home.homeDirectory}/.local/bin/monitor-power off' \
+            resume '${config.home.homeDirectory}/.local/bin/monitor-power on' \
           before-sleep '${pkgs.swaylock}/bin/swaylock -f'
       '';
       Restart = "on-failure";
