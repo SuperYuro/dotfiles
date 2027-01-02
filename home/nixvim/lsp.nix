@@ -48,6 +48,11 @@ in
   # flutter-tools の debugger 有効化に nvim-dap が必要
   plugins.dap.enable = true;
 
+  # dap の UI (controls / breakpoints / scopes)。キーマップは未定義なので
+  # 必要になれば :lua require('dap-ui').open('controls') 等で起動し、
+  # 使うようになってから追加する
+  plugins.dap-ui.enable = true;
+
   plugins.lsp = {
     enable = true;
 

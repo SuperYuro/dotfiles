@@ -103,7 +103,21 @@ in
 
   # nixvim 拡張リストに無いもの: telescope-emoji は直接追加。
   # aerial の telescope 連携は aerial プラグイン側が登録する。
-  extraPlugins = [ pkgs.vimPlugins.telescope-emoji-nvim ];
+  # nvim-spectre は telescope とは無関係だが検索・置換系なのでここに同居
+  # (ripgrep ベースのプロジェクト横断検索・置換。telescope には置換がない)
+  extraPlugins = [
+    pkgs.vimPlugins.telescope-emoji-nvim
+    pkgs.vimPlugins.nvim-spectre
+  ];
+
+  keymaps = [
+    {
+      mode = "n";
+      key = "<leader>r";
+      action.__raw = ''require("spectre").open'';
+      options.desc = "Spectre: project search & replace";
+    }
+  ];
 
   extraConfigLua = ''
     require("telescope").load_extension("emoji")

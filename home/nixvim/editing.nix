@@ -13,6 +13,10 @@
     };
 
     hop.enable = true;
+
+    # 囲み文字の追加/変更/削除 (ys / cs / ds)。setup なしでも既定値で動作するが
+    # nixvim モジュールが setup を生成する
+    nvim-surround.enable = true;
   };
 
   keymaps = [

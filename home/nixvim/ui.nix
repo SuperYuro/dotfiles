@@ -53,6 +53,9 @@
     };
   };
 
+  # タブライン / telescope 等のアイコン表示に必要 (statusline.nix の fmt で使用)
+  plugins.web-devicons.enable = true;
+
   plugins.indent-blankline.enable = true;
   plugins.rainbow-delimiters.enable = true;
   plugins.todo-comments.enable = true;
